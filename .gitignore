@@ -1,0 +1,8 @@
+# Settings saved by the app at runtime
+data/*
+!data/.gitkeep
+
+__pycache__/
+*.pyc
+.DS_Store
+.env

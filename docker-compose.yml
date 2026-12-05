@@ -1,0 +1,16 @@
+# Deploy with Portainer's "Repository" (Git) build method.
+# Portainer builds the image from this repo; your settings live on the NAS in
+# /volume1/docker/timekeeper/data so they survive rebuilds and updates.
+services:
+  timekeeper:
+    build: .
+    image: morning-timekeeper:latest
+    container_name: timekeeper
+    ports:
+      - "8700:8700"
+    volumes:
+      - /volume1/docker/timekeeper/data:/data
+    environment:
+      - PORT=8700
+      - DATA_DIR=/data
+    restart: unless-stopped

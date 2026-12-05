@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Timekeeper">
+<meta name="theme-color" content="#F2F6FF">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+<title>Morning Timekeeper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1F2544;--muted:#4A5275;--line:#DCE4F5;--soft:#E6ECF8;--bg:#F2F6FF;--blue:#2F6FE0;--warn:#E8590C;--warnText:#C2410C}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Fredoka','M PLUS Rounded 1c',system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button,input,select{font-family:inherit;color:inherit}
+[hidden]{display:none!important}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:14px;padding:max(20px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}
+.left{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.iconbtn{width:56px;height:56px;border-radius:18px;background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;position:relative;overflow:hidden;padding:0}
+.iconbtn .fill{position:absolute;inset:auto 0 0 0;height:0;background:#D6E2FB;transition:height 0s}
+.iconbtn.holding .fill{height:100%;transition:height 1s linear}
+.iconbtn svg{position:relative}
+#clock{font-size:34px;font-weight:600;line-height:1}
+#chimeLbl{font-size:15px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:6px}
+#steps{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#steps li{display:flex;flex-direction:column;align-items:center;gap:6px;width:104px}
+#steps .dot{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;border:3px solid #C9D2EE;background:#fff;color:var(--muted)}
+#steps .lbl{font-size:14px;line-height:1.15;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.school{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:4px 6px 4px 16px;flex:0 0 auto}
+.school .words{display:flex;flex-direction:column;font-size:17px;font-weight:600;line-height:1.1}
+.mini{position:relative;width:64px;height:64px}
+.mini span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+#run{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4vw}
+#dial{width:min(100%,52vw);max-height:100%;aspect-ratio:1/1;flex:0 1 auto}
+.card{width:min(38vw,440px);display:flex;flex-direction:column;align-items:flex-start;gap:14px;background:#fff;border:4px solid var(--c,var(--blue));border-radius:32px;padding:28px 32px}
+#icons{display:flex;gap:6px;color:var(--c,var(--blue))}
+#icons svg{width:96px;height:96px}
+#taskName{margin:0;font-size:40px;font-weight:700;line-height:1.1}
+#status{margin:0;font-size:24px;font-weight:500;color:var(--muted)}
+.card.warning #status{color:var(--warnText)}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.center h1{margin:0;font-size:72px;font-weight:700}
+.center p{margin:0;font-size:28px;color:var(--muted)}
+#party{position:fixed;inset:0;background:var(--blue);color:#fff;z-index:5;overflow:hidden}
+#party h1{color:#fff;font-size:96px;line-height:1}
+#party p{color:#E3ECFF;font-size:30px}
+#doneList{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:90vw}
+#doneList li{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:999px;padding:10px 20px 10px 10px;font-size:20px;font-weight:600}
+#doneList .ck{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.confetti{position:absolute;border-radius:7px;animation:fall 6s linear infinite}
+@keyframes fall{from{transform:translateY(-12vh) rotate(0)}to{transform:translateY(112vh) rotate(540deg)}}
+#partyGear{position:absolute;top:max(20px,env(safe-area-inset-top));left:max(28px,env(safe-area-inset-left))}
+#start{position:fixed;inset:0;z-index:20;background:rgba(242,246,255,.96);display:flex;align-items:center;justify-content:center}
+#startBtn{border:0;background:var(--blue);color:#fff;border-radius:40px;padding:40px 64px;font-size:44px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer}
+#startBtn small{font-size:20px;font-weight:500;color:#DCE7FF}
+/* settings */
+#settings{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;gap:20px;padding:max(24px,env(safe-area-inset-top)) max(32px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(32px,env(safe-area-inset-left));overflow-y:auto;-webkit-user-select:auto;user-select:auto}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.shead h1{margin:0;font-size:38px}
+.sactions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{height:56px;padding:0 28px;border-radius:18px;font-size:21px;font-weight:600;border:2px solid var(--line);background:#fff;cursor:pointer}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.field{height:52px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:#fff;font-size:19px;min-width:0}
+.panel{background:#fff;border:2px solid var(--line);border-radius:28px;padding:16px 22px}
+.trow{display:grid;grid-template-columns:48px minmax(0,1fr) 200px 156px 156px 52px;gap:12px;align-items:center;min-height:70px;border-top:2px solid #EEF2FB}
+.trow.headrow{min-height:auto;border-top:0;font-size:16px;font-weight:500;color:var(--muted);padding-bottom:6px}
+.trow.bad .field[type=time]{border-color:var(--warn);background:#FFF4EC}
+.num{width:42px;height:42px;border-radius:50%;color:#fff;font-size:21px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.xbtn{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#addTask{margin-top:10px;height:52px;padding:0 24px;border-radius:16px;border:2px dashed #B7C2DE;background:#F7F9FF;color:var(--blue);font-size:20px;font-weight:600;cursor:pointer}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.sgrid .panel{display:flex;flex-direction:column;gap:8px}
+.sgrid .k{font-size:16px;color:var(--muted)}
+.leave{background:var(--ink);color:#fff;border-color:var(--ink)}
+.leave .k{color:#C9D2EE}
+.leave b{font-size:36px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:44px;min-width:56px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:17px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.toggle input{width:32px;height:32px;accent-color:var(--blue)}
+#saveMsg{color:var(--warnText);font-size:18px;min-height:22px}
+@media (orientation:portrait){
+  #run{flex-direction:column;gap:3vh}
+  #dial{width:min(88vw,56vh)}
+  .card{width:min(88vw,620px);flex-direction:row;align-items:center;padding:18px 24px}
+  #icons svg{width:80px;height:80px}
+  #steps li{width:84px}
+  .trow{grid-template-columns:40px minmax(0,1fr) 140px 132px 132px 48px;gap:8px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="left">
+      <button class="iconbtn" id="gear" type="button" aria-label="Settings">
+        <span class="fill"></span>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+      </button>
+      <div>
+        <div id="clock">--:--</div>
+        <div id="chimeLbl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span id="chimeTxt"></span></div>
+      </div>
+    </div>
+    <ol id="steps" aria-label="Tasks"></ol>
+    <div class="school" id="schoolBox">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M12 5V1.5h4"/></svg>
+      <span class="words"><span id="schoolA"></span><span id="schoolB"></span></span>
+      <div class="mini" role="img" id="miniBox">
+        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E6ECF8"/><path id="miniWedge" fill="#1F2544"/><circle cx="32" cy="32" r="21" fill="#fff"/></svg>
+        <span id="totalLeft"></span>
+      </div>
+    </div>
+  </header>
+
+  <main id="run" hidden>
+    <svg id="dial" viewBox="0 0 600 600" role="img">
+      <circle cx="300" cy="300" r="240" fill="#E6ECF8"/>
+      <path id="wedge"/>
+      <circle cx="300" cy="300" r="123" fill="#fff"/>
+      <g id="ticks" fill="#1F2544"></g>
+      <g id="labels" font-size="26" font-weight="500" fill="#1F2544" text-anchor="middle" dominant-baseline="central"></g>
+      <text id="taskLeft" x="300" y="304" font-size="84" font-weight="700" text-anchor="middle" dominant-baseline="central" style="font-variant-numeric:tabular-nums"></text>
+    </svg>
+    <section class="card" id="card">
+      <div id="icons"></div>
+      <div>
+        <h2 id="taskName"></h2>
+        <p id="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <main id="idle" class="center" hidden>
+    <h1 id="idleTitle"></h1>
+    <p id="idleText"></p>
+  </main>
+</div>
+
+<div id="party" class="center" hidden>
+  <button class="iconbtn" id="partyGear" type="button" aria-label="Settings"><span class="fill"></span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+  <div id="confetti" aria-hidden="true"></div>
+  <svg width="200" height="200" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 30L32 14l26 16"/><path d="M12 27v29h40V27"/><path d="M27 56V44h10v12"/><circle cx="32" cy="32" r="5"/><path d="M32 14V4h10l-3 3 3 3H32"/><path d="M4 56h56"/></svg>
+  <h1 id="partyTitle"></h1>
+  <p id="partyText"></p>
+  <ul id="doneList"></ul>
+</div>
+
+<div id="start">
+  <button id="startBtn" type="button"><span id="startTxt">Tap to start</span><small id="startSub"></small></button>
+</div>
+
+<div id="settings" hidden>
+  <div class="shead">
+    <h1 id="sTitle"></h1>
+    <div class="sactions">
+      <select id="sLang" class="field" aria-label="Language"></select>
+      <button class="btn" id="sCancel" type="button"></button>
+      <button class="btn primary" id="sSave" type="button"></button>
+    </div>
+  </div>
+  <div id="saveMsg" role="status"></div>
+  <div class="panel">
+    <div class="trow headrow"><span></span><span id="hTask"></span><span id="hPic"></span><span id="hStart"></span><span id="hEnd"></span><span></span></div>
+    <div id="rows"></div>
+    <button id="addTask" type="button"></button>
+  </div>
+  <div class="sgrid">
+    <div class="panel leave"><span class="k" id="kLeave"></span><b id="vLeave"></b><span class="k" id="kLeaveSub"></span></div>
+    <label class="panel"><span class="k" id="kWarn"></span><select id="sWarn" class="field"></select></label>
+    <label class="panel"><span class="k" id="kDial"></span><select id="sDial" class="field"></select><span class="k" id="kDialSub" style="font-size:14px"></span></label>
+    <label class="panel toggle"><span><b id="kChime" style="font-size:22px"></b><br><span class="k" id="kChimeSub"></span></span><input type="checkbox" id="sChime"></label>
+    <div class="panel" style="grid-column:1/-1"><span class="k" id="kDays"></span><div class="chips" id="sDays"></div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+// ---------- translations ----------
+function plPlural(n) { return (n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14)) ? 'minuty' : 'minut'; }
+var T = {
+  en: { label: 'English', names: ['Stand up', 'Brush teeth + Dress', 'Eat', 'Shoes + Jacket'], shorts: ['Stand up', 'Teeth + Dress', 'Eat', 'Shoes + Go'],
+    left: function (n) { return n + (n === 1 ? ' minute left' : ' minutes left'); }, mins: function (n) { return n + (n === 1 ? ' minute' : ' minutes'); },
+    hurry: 'Almost done — hurry up!', schoolA: 'School', schoolB: 'in', chimeOn: 'Chime on', chimeOff: 'Chime off', hello: 'Good morning!', startAt: 'We start at',
+    school: 'Time for school!', allDone: 'All jobs done — great job this morning!', bye: 'See you tomorrow!', noSchool: 'No school today!', noSchoolSub: 'Enjoy your day',
+    noTasks: 'Hold the settings button to add tasks', tapStart: 'Tap to start', tapSub: 'Starts the timer and the sound',
+    title: 'Edit morning', save: 'Save', cancel: 'Cancel', task: 'Task', picture: 'Picture', starts: 'Starts', ends: 'Ends', add: '+ Add task',
+    leave: 'Leave for school', leaveSub: 'End of the last task', warn: 'Turn orange before the end', chime: 'Chime', chimeSub: 'When a new task starts', language: 'Language',
+    pics: ['Sunrise', 'Tooth + T-shirt', 'Breakfast bowl', 'Shoe + Jacket', 'Backpack', 'Star'], newTask: 'New task', dial: 'Clock size', dialSub: 'Minutes in one full circle',
+    days: 'School days', saveErr: 'Could not save. Is the NAS on?', badTimes: 'Each task must end after it starts.' },
+  fr: { label: 'Français', names: ['Se lever', "Se brosser les dents + S'habiller", 'Manger', 'Chaussures + Veste'], shorts: ['Se lever', 'Dents + Habits', 'Manger', 'Chaussures'],
+    left: function (n) { return n + (n === 1 ? ' minute restante' : ' minutes restantes'); }, mins: function (n) { return n + (n === 1 ? ' minute' : ' minutes'); },
+    hurry: 'Presque fini — dépêche-toi !', schoolA: 'École', schoolB: 'dans', chimeOn: 'Son activé', chimeOff: 'Son coupé', hello: 'Bonjour !', startAt: 'On commence à',
+    school: "C'est l'heure de l'école !", allDone: 'Tout est fait — bravo pour ce matin !', bye: 'À demain !', noSchool: "Pas d'école aujourd'hui !", noSchoolSub: 'Bonne journée',
+    noTasks: 'Maintiens le bouton des réglages pour ajouter des tâches', tapStart: 'Touche pour commencer', tapSub: 'Lance le minuteur et le son',
+    title: 'Modifier le matin', save: 'Enregistrer', cancel: 'Annuler', task: 'Tâche', picture: 'Image', starts: 'Début', ends: 'Fin', add: '+ Ajouter une tâche',
+    leave: "Départ pour l'école", leaveSub: 'Fin de la dernière tâche', warn: 'Passer en orange avant la fin', chime: 'Son', chimeSub: 'Quand une nouvelle tâche commence', language: 'Langue',
+    pics: ['Lever du soleil', 'Dent + T-shirt', 'Bol du petit-déjeuner', 'Chaussure + Veste', 'Cartable', 'Étoile'], newTask: 'Nouvelle tâche', dial: "Taille de l'horloge", dialSub: 'Minutes pour un tour complet',
+    days: "Jours d'école", saveErr: "Impossible d'enregistrer. Le NAS est-il allumé ?", badTimes: 'Chaque tâche doit finir après son début.' },
+  de: { label: 'Deutsch', names: ['Aufstehen', 'Zähne putzen + Anziehen', 'Essen', 'Schuhe + Jacke'], shorts: ['Aufstehen', 'Zähne + Anziehen', 'Essen', 'Schuhe + Los'],
+    left: function (n) { return 'noch ' + n + (n === 1 ? ' Minute' : ' Minuten'); }, mins: function (n) { return n + (n === 1 ? ' Minute' : ' Minuten'); },
+    hurry: 'Fast fertig — beeil dich!', schoolA: 'Schule', schoolB: 'in', chimeOn: 'Ton an', chimeOff: 'Ton aus', hello: 'Guten Morgen!', startAt: 'Wir starten um',
+    school: 'Ab in die Schule!', allDone: 'Alles erledigt — super gemacht heute Morgen!', bye: 'Bis morgen!', noSchool: 'Heute keine Schule!', noSchoolSub: 'Schönen Tag',
+    noTasks: 'Einstellungen gedrückt halten, um Aufgaben hinzuzufügen', tapStart: 'Tippen zum Starten', tapSub: 'Startet Timer und Ton',
+    title: 'Morgen bearbeiten', save: 'Speichern', cancel: 'Abbrechen', task: 'Aufgabe', picture: 'Bild', starts: 'Beginn', ends: 'Ende', add: '+ Aufgabe hinzufügen',
+    leave: 'Los zur Schule', leaveSub: 'Ende der letzten Aufgabe', warn: 'Vor dem Ende orange werden', chime: 'Ton', chimeSub: 'Wenn eine neue Aufgabe beginnt', language: 'Sprache',
+    pics: ['Sonnenaufgang', 'Zahn + T-Shirt', 'Frühstücksschüssel', 'Schuh + Jacke', 'Schulranzen', 'Stern'], newTask: 'Neue Aufgabe', dial: 'Uhrgröße', dialSub: 'Minuten für eine ganze Runde',
+    days: 'Schultage', saveErr: 'Speichern fehlgeschlagen. Ist das NAS an?', badTimes: 'Jede Aufgabe muss nach ihrem Beginn enden.' },
+  it: { label: 'Italiano', names: ['Alzarsi', 'Lavarsi i denti + Vestirsi', 'Mangiare', 'Scarpe + Giacca'], shorts: ['Alzarsi', 'Denti + Vestiti', 'Mangiare', 'Scarpe + Via'],
+    left: function (n) { return n === 1 ? 'manca 1 minuto' : 'mancano ' + n + ' minuti'; }, mins: function (n) { return n + (n === 1 ? ' minuto' : ' minuti'); },
+    hurry: 'Quasi finito — sbrigati!', schoolA: 'Scuola', schoolB: 'tra', chimeOn: 'Suono attivo', chimeOff: 'Suono spento', hello: 'Buongiorno!', startAt: 'Si comincia alle',
+    school: 'Si va a scuola!', allDone: 'Tutto fatto — bravissimi stamattina!', bye: 'A domani!', noSchool: 'Oggi niente scuola!', noSchoolSub: 'Buona giornata',
+    noTasks: 'Tieni premuto il pulsante impostazioni per aggiungere attività', tapStart: 'Tocca per iniziare', tapSub: 'Avvia il timer e il suono',
+    title: 'Modifica la mattina', save: 'Salva', cancel: 'Annulla', task: 'Attività', picture: 'Immagine', starts: 'Inizio', ends: 'Fine', add: '+ Aggiungi attività',
+    leave: 'Partenza per la scuola', leaveSub: "Fine dell'ultima attività", warn: 'Arancione prima della fine', chime: 'Suono', chimeSub: 'Quando inizia una nuova attività', language: 'Lingua',
+    pics: ['Alba', 'Dente + Maglietta', 'Ciotola della colazione', 'Scarpa + Giacca', 'Zaino', 'Stella'], newTask: 'Nuova attività', dial: "Dimensione dell'orologio", dialSub: 'Minuti per un giro completo',
+    days: 'Giorni di scuola', saveErr: 'Salvataggio non riuscito. Il NAS è acceso?', badTimes: 'Ogni attività deve finire dopo il suo inizio.' },
+  pl: { label: 'Polski', names: ['Wstawanie', 'Mycie zębów + Ubieranie', 'Jedzenie', 'Buty + Kurtka'], shorts: ['Wstawanie', 'Zęby + Ubranie', 'Jedzenie', 'Buty + Wyjście'],
+    left: function (n) { if (n === 1) return 'została 1 minuta'; var w = plPlural(n); return (w === 'minuty' ? 'zostały ' : 'zostało ') + n + ' ' + w; },
+    mins: function (n) { return n + ' ' + (n === 1 ? 'minuta' : plPlural(n)); },
+    hurry: 'Prawie gotowe — pospiesz się!', schoolA: 'Szkoła', schoolB: 'za', chimeOn: 'Dźwięk włączony', chimeOff: 'Dźwięk wyłączony', hello: 'Dzień dobry!', startAt: 'Zaczynamy o',
+    school: 'Czas do szkoły!', allDone: 'Wszystko zrobione — świetna robota!', bye: 'Do jutra!', noSchool: 'Dziś nie ma szkoły!', noSchoolSub: 'Miłego dnia',
+    noTasks: 'Przytrzymaj przycisk ustawień, aby dodać zadania', tapStart: 'Dotknij, aby zacząć', tapSub: 'Włącza minutnik i dźwięk',
+    title: 'Edytuj poranek', save: 'Zapisz', cancel: 'Anuluj', task: 'Zadanie', picture: 'Obrazek', starts: 'Początek', ends: 'Koniec', add: '+ Dodaj zadanie',
+    leave: 'Wyjście do szkoły', leaveSub: 'Koniec ostatniego zadania', warn: 'Pomarańczowy przed końcem', chime: 'Dźwięk', chimeSub: 'Gdy zaczyna się nowe zadanie', language: 'Język',
+    pics: ['Wschód słońca', 'Ząb + Koszulka', 'Miska śniadania', 'But + Kurtka', 'Plecak', 'Gwiazdka'], newTask: 'Nowe zadanie', dial: 'Rozmiar zegara', dialSub: 'Minuty na pełne koło',
+    days: 'Dni szkolne', saveErr: 'Nie udało się zapisać. Czy NAS jest włączony?', badTimes: 'Każde zadanie musi kończyć się po swoim początku.' },
+  el: { label: 'Ελληνικά', names: ['Ξύπνημα', 'Βούρτσισμα δοντιών + Ντύσιμο', 'Φαγητό', 'Παπούτσια + Μπουφάν'], shorts: ['Ξύπνημα', 'Δόντια + Ντύσιμο', 'Φαγητό', 'Παπούτσια'],
+    left: function (n) { return n === 1 ? 'απομένει 1 λεπτό' : 'απομένουν ' + n + ' λεπτά'; }, mins: function (n) { return n + (n === 1 ? ' λεπτό' : ' λεπτά'); },
+    hurry: 'Σχεδόν τέλος — βιάσου!', schoolA: 'Σχολείο', schoolB: 'σε', chimeOn: 'Ήχος ανοιχτός', chimeOff: 'Ήχος κλειστός', hello: 'Καλημέρα!', startAt: 'Ξεκινάμε στις',
+    school: 'Ώρα για σχολείο!', allDone: 'Όλα έτοιμα — μπράβο για σήμερα το πρωί!', bye: 'Τα λέμε αύριο!', noSchool: 'Σήμερα δεν έχει σχολείο!', noSchoolSub: 'Καλή σου μέρα',
+    noTasks: 'Κράτα πατημένο το κουμπί ρυθμίσεων για να προσθέσεις εργασίες', tapStart: 'Πάτησε για να ξεκινήσεις', tapSub: 'Ξεκινά το χρονόμετρο και τον ήχο',
+    title: 'Επεξεργασία πρωινού', save: 'Αποθήκευση', cancel: 'Ακύρωση', task: 'Εργασία', picture: 'Εικόνα', starts: 'Αρχή', ends: 'Τέλος', add: '+ Προσθήκη εργασίας',
+    leave: 'Φεύγουμε για σχολείο', leaveSub: 'Τέλος της τελευταίας εργασίας', warn: 'Πορτοκαλί πριν το τέλος', chime: 'Ήχος', chimeSub: 'Όταν ξεκινά νέα εργασία', language: 'Γλώσσα',
+    pics: ['Ανατολή', 'Δόντι + Μπλουζάκι', 'Μπολ πρωινού', 'Παπούτσι + Μπουφάν', 'Σχολική τσάντα', 'Αστέρι'], newTask: 'Νέα εργασία', dial: 'Μέγεθος ρολογιού', dialSub: 'Λεπτά για έναν πλήρη κύκλο',
+    days: 'Μέρες σχολείου', saveErr: 'Δεν αποθηκεύτηκε. Είναι ανοιχτό το NAS;', badTimes: 'Κάθε εργασία πρέπει να τελειώνει μετά την αρχή της.' },
+  es: { label: 'Español', names: ['Levantarse', 'Lavarse los dientes + Vestirse', 'Comer', 'Zapatos + Chaqueta'], shorts: ['Levantarse', 'Dientes + Ropa', 'Comer', 'Zapatos + ¡Ya!'],
+    left: function (n) { return n === 1 ? 'queda 1 minuto' : 'quedan ' + n + ' minutos'; }, mins: function (n) { return n + (n === 1 ? ' minuto' : ' minutos'); },
+    hurry: 'Casi listo — ¡date prisa!', schoolA: 'Cole', schoolB: 'en', chimeOn: 'Sonido activado', chimeOff: 'Sonido desactivado', hello: '¡Buenos días!', startAt: 'Empezamos a las',
+    school: '¡Hora de ir al cole!', allDone: '¡Todo hecho — muy bien esta mañana!', bye: '¡Hasta mañana!', noSchool: '¡Hoy no hay cole!', noSchoolSub: 'Que tengas un buen día',
+    noTasks: 'Mantén pulsado el botón de ajustes para añadir tareas', tapStart: 'Toca para empezar', tapSub: 'Inicia el temporizador y el sonido',
+    title: 'Editar la mañana', save: 'Guardar', cancel: 'Cancelar', task: 'Tarea', picture: 'Imagen', starts: 'Inicio', ends: 'Fin', add: '+ Añadir tarea',
+    leave: 'Salida al cole', leaveSub: 'Fin de la última tarea', warn: 'Naranja antes del final', chime: 'Sonido', chimeSub: 'Cuando empieza una nueva tarea', language: 'Idioma',
+    pics: ['Amanecer', 'Diente + Camiseta', 'Tazón de desayuno', 'Zapato + Chaqueta', 'Mochila', 'Estrella'], newTask: 'Nueva tarea', dial: 'Tamaño del reloj', dialSub: 'Minutos en una vuelta completa',
+    days: 'Días de cole', saveErr: 'No se pudo guardar. ¿Está encendido el NAS?', badTimes: 'Cada tarea debe terminar después de empezar.' }
+};
+var LANGS = ['en', 'fr', 'de', 'it', 'pl', 'el', 'es'];
+var PICS = ['sun', 'teeth', 'eat', 'shoe', 'bag', 'star'];
+var COLORS = ['#2F6FE0', '#7C4DDB', '#0E8F63', '#D6337F', '#B4540A', '#0E7490', '#6D28D9', '#BE123C'];
+
+// ---------- icons (stroke drawings) ----------
+function svgIcon(label, body) {
+  return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + label + '">' + body + '</svg>';
+}
+var ICON = {
+  sun: function () { return svgIcon('', '<path d="M14 42a18 18 0 0 1 36 0"/><path d="M6 42h52"/><path d="M32 10v8M15 18l5 5M49 18l-5 5M6 30h6M52 30h6"/><path d="M20 51h24"/>'); },
+  teeth: function () { return svgIcon('', '<path d="M20 10c-6 0-10 5-10 12 0 8 3 12 5 22 1 6 3 10 6 10 3 0 4-6 5-12 1-4 2-6 6-6s5 2 6 6c1 6 2 12 5 12 3 0 5-4 6-10 2-10 5-14 5-22 0-7-4-12-10-12-5 0-7 3-12 3s-7-3-12-3z"/>') + svgIcon('', '<path d="M22 10l-14 9 6 10 6-4v29h24V25l6 4 6-10-14-9c-1 5-5 8-10 8s-9-3-10-8z"/>'); },
+  eat: function () { return svgIcon('', '<path d="M8 32h48a24 20 0 0 1-48 0z"/><path d="M22 56h20"/><path d="M24 24c-3-4 3-6 0-11M33 24c-3-4 3-6 0-11M42 24c-3-4 3-6 0-11"/>'); },
+  shoe: function () { return svgIcon('', '<path d="M8 46V22h14l4 8 14 4c10 2 16 5 16 10v2z"/><path d="M8 52h48"/><path d="M26 34l3-3M31 36l3-3"/>') + svgIcon('', '<path d="M24 8l-12 6-4 40h12l2-26M40 8l12 6 4 40H44l-2-26"/><path d="M24 8l8 8 8-8"/><path d="M32 16v40"/><path d="M20 56h24"/>'); },
+  bag: function () { return svgIcon('', '<path d="M16 24a16 16 0 0 1 32 0v32H16z"/><path d="M25 24v-8a7 7 0 0 1 14 0v8"/><path d="M23 36h18v12H23z"/>'); },
+  star: function () { return svgIcon('', '<path d="M32 8l7 15 16 2-12 11 3 16-14-8-14 8 3-16L9 25l16-2z"/>'); }
+};
+
+// ---------- settings ----------
+var DEFAULTS = {
+  lang: 'en', warnMinutes: 2, chime: true, dialMinutes: 20, days: [1, 2, 3, 4, 5],
+  tasks: [
+    { key: 0, name: null, icon: 'sun', start: '06:50', end: '07:10' },
+    { key: 1, name: null, icon: 'teeth', start: '07:10', end: '07:25' },
+    { key: 2, name: null, icon: 'eat', start: '07:25', end: '07:35' },
+    { key: 3, name: null, icon: 'shoe', start: '07:35', end: '07:45' }
+  ]
+};
+var S = clone(DEFAULTS);
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function merge(raw) {
+  var s = clone(DEFAULTS);
+  if (!raw || typeof raw !== 'object') return s;
+  if (LANGS.indexOf(raw.lang) >= 0) s.lang = raw.lang;
+  if ([1, 2, 3, 5].indexOf(Number(raw.warnMinutes)) >= 0) s.warnMinutes = Number(raw.warnMinutes);
+  if (typeof raw.chime === 'boolean') s.chime = raw.chime;
+  if ([15, 20, 30, 60].indexOf(Number(raw.dialMinutes)) >= 0) s.dialMinutes = Number(raw.dialMinutes);
+  if (Array.isArray(raw.days)) s.days = raw.days.filter(function (d) { return d >= 0 && d <= 6; });
+  if (Array.isArray(raw.tasks)) {
+    s.tasks = raw.tasks.filter(function (t) { return t && /^\d\d:\d\d$/.test(t.start) && /^\d\d:\d\d$/.test(t.end); }).map(function (t) {
+      return { key: typeof t.key === 'number' ? t.key : null, name: typeof t.name === 'string' && t.name.trim() ? t.name.slice(0, 60) : null,
+        icon: PICS.indexOf(t.icon) >= 0 ? t.icon : 'star', start: t.start, end: t.end };
+    });
+  }
+  return s;
+}
+function lsGet() { try { return JSON.parse(localStorage.getItem('timekeeper') || 'null'); } catch (e) { return null; } }
+function lsSet(v) { try { localStorage.setItem('timekeeper', JSON.stringify(v)); } catch (e) {} }
+function loadSettings() {
+  return fetch('api/settings', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (raw) {
+    if (raw && raw.tasks) { lsSet(raw); return raw; }
+    return lsGet();
+  }).catch(function () { return lsGet(); }).then(function (raw) { S = merge(raw); applySettings(); });
+}
+function saveSettings(next) {
+  return fetch('api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) })
+    .then(function (r) { if (!r.ok) throw new Error('save failed'); lsSet(next); return true; });
+}
+
+// ---------- helpers ----------
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toMin(s) { var p = s.split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + pad(sec % 60); }
+function hm(s) { return s.replace(/^0/, ''); }
+function tx() { return T[S.lang] || T.en; }
+function taskName(t) { return t.name || (t.key != null && tx().names[t.key]) || tx().newTask; }
+function taskShort(t) { return t.name || (t.key != null && tx().shorts[t.key]) || tx().newTask; }
+function sorted() { return S.tasks.slice().sort(function (a, b) { return toMin(a.start) - toMin(b.start); }); }
+function arc(c, r, f) {
+  if (f >= 0.999) return 'M' + c + ' ' + (c - r) + ' A' + r + ' ' + r + ' 0 1 1 ' + c + ' ' + (c + r) + ' A' + r + ' ' + r + ' 0 1 1 ' + c + ' ' + (c - r) + ' Z';
+  if (f <= 0) return '';
+  var rad = f * 2 * Math.PI;
+  var x = (c + r * Math.sin(rad)).toFixed(2), y = (c - r * Math.cos(rad)).toFixed(2);
+  return 'M' + c + ' ' + c + ' L' + c + ' ' + (c - r) + ' A' + r + ' ' + r + ' 0 ' + (f > 0.5 ? 1 : 0) + ' 1 ' + x + ' ' + y + ' Z';
+}
+
+// ---------- dial ----------
+function buildDial() {
+  var dial = S.dialMinutes, sub = dial <= 30 ? 2 : 1, ticks = '', labels = '';
+  for (var i = 0; i < dial * sub; i++) {
+    var major = i % sub === 0, deg = (i / (dial * sub)) * 360, w = major ? 3.5 : 2, h = major ? 16 : 8, r = major ? 254 : 249;
+    ticks += '<rect x="' + (300 - w / 2) + '" y="' + (300 - r - h / 2) + '" width="' + w + '" height="' + h + '" rx="1" transform="rotate(' + deg.toFixed(2) + ' 300 300)"/>';
+  }
+  var step = dial <= 30 ? 1 : 5;
+  for (var n = 0; n < dial; n += step) {
+    var a = (n / dial) * 2 * Math.PI;
+    labels += '<text x="' + (300 + 280 * Math.sin(a)).toFixed(1) + '" y="' + (300 - 280 * Math.cos(a)).toFixed(1) + '">' + n + '</text>';
+  }
+  $('ticks').innerHTML = ticks;
+  $('labels').innerHTML = labels;
+}
+
+// ---------- audio ----------
+var audio = null;
+function unlockAudio() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audio = audio || new AC();
+    if (audio.state === 'suspended') audio.resume();
+    var o = audio.createOscillator(), g = audio.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.05);
+  } catch (e) {}
+}
+function chime(kind) {
+  if (!S.chime || !audio) return;
+  try {
+    if (audio.state === 'suspended') audio.resume();
+    var notes = kind === 'party' ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 880];
+    var t0 = audio.currentTime + 0.05;
+    notes.forEach(function (f, i) {
+      var o = audio.createOscillator(), g = audio.createGain(), t = t0 + i * 0.22;
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 1.5);
+    });
+  } catch (e) {}
+}
+
+// ---------- wake lock (works on HTTPS only; Auto-Lock "Never" is the reliable way) ----------
+var wake = null;
+function keepAwake() {
+  try { if (navigator.wakeLock && window.isSecureContext) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {}); } catch (e) {}
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && started) { keepAwake(); unlockAudio(); } });
+
+// ---------- render ----------
+var started = false, prevIdx, prevPhase, stepsSig = '';
+function applySettings() {
+  var t = tx();
+  document.documentElement.lang = S.lang;
+  $('schoolA').textContent = t.schoolA; $('schoolB').textContent = t.schoolB;
+  $('chimeTxt').textContent = S.chime ? t.chimeOn : t.chimeOff;
+  $('startTxt').textContent = t.tapStart; $('startSub').textContent = t.tapSub;
+  $('gear').setAttribute('aria-label', t.title); $('partyGear').setAttribute('aria-label', t.title);
+  buildDial();
+  stepsSig = '';
+  tick();
+}
+function nowMinutes() { var d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 60000; }
+function phaseFor(now, tasks) {
+  if (S.days.indexOf(new Date().getDay()) < 0) return 'noschool';
+  if (!tasks.length) return 'empty';
+  var first = toMin(tasks[0].start), leave = toMin(tasks[tasks.length - 1].end);
+  if (now < first) return 'before';
+  if (now < leave) return 'run';
+  if (now < leave + 30) return 'party';
+  return 'after';
+}
+function tick() {
+  var t = tx(), tasks = sorted(), now = nowMinutes(), phase = phaseFor(now, tasks);
+  var d = new Date();
+  $('clock').textContent = d.getHours() + ':' + pad(d.getMinutes());
+
+  var curIdx = -1;
+  if (phase === 'run') for (var i = 0; i < tasks.length; i++) if (now >= toMin(tasks[i].start) && now < toMin(tasks[i].end)) { curIdx = i; break; }
+
+  // steps strip
+  var sig = S.lang + '|' + phase + '|' + curIdx + '|' + tasks.map(function (x) { return x.start + x.end + taskShort(x) + (now >= toMin(x.end) ? 1 : 0); }).join(',');
+  if (sig !== stepsSig) {
+    stepsSig = sig;
+    $('steps').innerHTML = (phase === 'run' || phase === 'before') ? tasks.map(function (x, i) {
+      var done = now >= toMin(x.end), active = i === curIdx, c = COLORS[i % COLORS.length];
+      var style = done || active ? 'background:' + c + ';border-color:' + c + ';color:#fff' : '';
+      var inner = done ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : String(i + 1);
+      return '<li><span class="dot" style="' + style + '">' + inner + '</span><span class="lbl" style="font-weight:' + (active ? 700 : 400) + '">' + esc(taskShort(x)) + '</span></li>';
+    }).join('') : '';
+  }
+
+  // school mini dial
+  var showSchool = phase === 'run' || phase === 'before';
+  $('schoolBox').style.visibility = showSchool ? 'visible' : 'hidden';
+  if (showSchool) {
+    var leave = toMin(tasks[tasks.length - 1].end), totalSec = (leave - now) * 60;
+    $('totalLeft').textContent = totalSec >= 3600 ? Math.floor(totalSec / 3600) + 'h' + pad(Math.floor(totalSec % 3600 / 60)) : fmt(totalSec);
+    $('miniWedge').setAttribute('d', arc(32, 30, Math.max(0, Math.min(1, (leave - now) / 60))));
+    $('miniBox').setAttribute('aria-label', t.schoolA + ' ' + t.schoolB + ' ' + fmt(totalSec));
+  }
+
+  $('run').hidden = phase !== 'run';
+  $('idle').hidden = phase === 'run' || phase === 'party';
+  $('party').hidden = phase !== 'party';
+
+  if (phase === 'run') {
+    var cur = tasks[curIdx];
+    if (cur) {
+      var leftMin = toMin(cur.end) - now, warning = leftMin <= S.warnMinutes;
+      var color = warning ? '#E8590C' : COLORS[curIdx % COLORS.length];
+      $('wedge').setAttribute('d', arc(300, 240, Math.max(0, Math.min(1, leftMin / S.dialMinutes))));
+      $('wedge').setAttribute('fill', color);
+      $('taskLeft').textContent = fmt(leftMin * 60);
+      $('taskLeft').setAttribute('fill', color);
+      $('card').style.setProperty('--c', color);
+      $('card').classList.toggle('warning', warning);
+      $('taskName').textContent = taskName(cur);
+      $('status').textContent = warning ? t.hurry : t.left(Math.ceil(leftMin));
+      var iconKey = cur.icon + '|' + S.lang;
+      if ($('icons').dataset.k !== iconKey) { $('icons').innerHTML = (ICON[cur.icon] || ICON.star)(); $('icons').dataset.k = iconKey; }
+      $('dial').setAttribute('aria-label', taskName(cur) + ', ' + fmt(leftMin * 60));
+    } else {
+      // gap between tasks: show the next one waiting
+      $('wedge').setAttribute('d', ''); $('taskLeft').textContent = ''; $('taskName').textContent = ''; $('status').textContent = '';
+    }
+  } else if (phase === 'party') {
+    $('partyTitle').textContent = t.school; $('partyText').textContent = t.allDone;
+    var dl = tasks.map(function (x, i) { return '<li><span class="ck" style="background:' + COLORS[i % COLORS.length] + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>' + esc(taskShort(x)) + '</li>'; }).join('');
+    if ($('doneList').innerHTML !== dl) $('doneList').innerHTML = dl;
+  } else {
+    var title = '', text = '';
+    if (phase === 'noschool') { title = t.noSchool; text = t.noSchoolSub; }
+    else if (phase === 'empty') { title = t.hello; text = t.noTasks; }
+    else if (phase === 'before') { title = t.hello; text = t.startAt + ' ' + hm(tasks[0].start); }
+    else { title = t.bye; text = ''; }
+    $('idleTitle').textContent = title; $('idleText').textContent = text;
+  }
+
+  // sounds on changes
+  if (started && prevPhase !== undefined) {
+    if (phase === 'run' && curIdx >= 0 && curIdx !== prevIdx) chime('task');
+    if (phase === 'party' && prevPhase === 'run') chime('party');
+  }
+  prevIdx = curIdx; prevPhase = phase;
+}
+
+// confetti (made once)
+(function () {
+  var cols = ['#FFD43B', '#FF8FC0', '#63E6BE', '#FFFFFF'], html = '';
+  for (var i = 0; i < 28; i++) {
+    var round = i % 3 === 0, size = 12 + (i * 7) % 14;
+    html += '<div class="confetti" style="left:' + ((i * 37) % 100) + 'vw;top:0;width:' + size + 'px;height:' + (round ? size : size * 2.4) + 'px;' + (round ? 'border-radius:50%;' : '') +
+      'background:' + cols[i % cols.length] + ';animation-delay:-' + ((i * 0.7) % 6).toFixed(1) + 's;animation-duration:' + (5 + (i % 4)) + 's"></div>';
+  }
+  $('confetti').innerHTML = html;
+})();
+
+// ---------- start overlay ----------
+$('startBtn').addEventListener('click', function () {
+  unlockAudio(); keepAwake(); started = true;
+  $('start').hidden = true;
+});
+
+// ---------- hold-to-open settings (so the kids don't change it by accident) ----------
+function holdButton(btn) {
+  var timer = null;
+  function cancel() { clearTimeout(timer); timer = null; btn.classList.remove('holding'); }
+  btn.addEventListener('pointerdown', function (e) { e.preventDefault(); btn.classList.add('holding'); timer = setTimeout(function () { cancel(); openSettings(); }, 1000); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { btn.addEventListener(ev, cancel); });
+  btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSettings(); } });
+}
+holdButton($('gear')); holdButton($('partyGear'));
+
+// ---------- settings screen ----------
+var draft = null;
+function openSettings() { draft = clone(S); renderSettings(); $('saveMsg').textContent = ''; $('settings').hidden = false; }
+function closeSettings() { $('settings').hidden = true; draft = null; }
+function dtx() { return T[draft.lang] || T.en; }
+function renderSettings() {
+  var t = dtx();
+  $('sTitle').textContent = t.title; $('sCancel').textContent = t.cancel; $('sSave').textContent = t.save;
+  $('hTask').textContent = t.task; $('hPic').textContent = t.picture; $('hStart').textContent = t.starts; $('hEnd').textContent = t.ends;
+  $('addTask').textContent = t.add;
+  $('kLeave').textContent = t.leave; $('kLeaveSub').textContent = t.leaveSub; $('kWarn').textContent = t.warn;
+  $('kDial').textContent = t.dial; $('kDialSub').textContent = t.dialSub; $('kChime').textContent = t.chime; $('kChimeSub').textContent = t.chimeSub; $('kDays').textContent = t.days;
+  $('sLang').setAttribute('aria-label', t.language);
+  $('sLang').innerHTML = LANGS.map(function (k) { return '<option value="' + k + '"' + (k === draft.lang ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('');
+  $('sWarn').innerHTML = [1, 2, 3, 5].map(function (n) { return '<option value="' + n + '"' + (n === draft.warnMinutes ? ' selected' : '') + '>' + esc(t.mins(n)) + '</option>'; }).join('');
+  $('sDial').innerHTML = [15, 20, 30, 60].map(function (n) { return '<option value="' + n + '"' + (n === draft.dialMinutes ? ' selected' : '') + '>' + esc(t.mins(n)) + '</option>'; }).join('');
+  $('sChime').checked = draft.chime;
+  var fmtDay = new Intl.DateTimeFormat(draft.lang, { weekday: 'short' });
+  $('sDays').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(function (d) {
+    var label = fmtDay.format(new Date(2024, 0, 7 + d)); // 7 Jan 2024 was a Sunday
+    var on = draft.days.indexOf(d) >= 0;
+    return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-day="' + d + '" aria-pressed="' + on + '">' + esc(label) + '</button>';
+  }).join('');
+  renderRows();
+}
+function renderRows() {
+  var t = dtx();
+  $('rows').innerHTML = draft.tasks.map(function (x, i) {
+    var name = x.name != null ? x.name : (x.key != null ? t.names[x.key] : t.newTask);
+    var bad = toMin(x.end) <= toMin(x.start);
+    return '<div class="trow' + (bad ? ' bad' : '') + '" data-i="' + i + '">' +
+      '<span class="num" style="background:' + COLORS[i % COLORS.length] + '">' + (i + 1) + '</span>' +
+      '<input class="field" data-f="name" type="text" maxlength="60" aria-label="' + esc(t.task) + '" value="' + esc(name) + '">' +
+      '<select class="field" data-f="icon" aria-label="' + esc(t.picture) + '">' + PICS.map(function (p, j) { return '<option value="' + p + '"' + (p === x.icon ? ' selected' : '') + '>' + esc(t.pics[j]) + '</option>'; }).join('') + '</select>' +
+      '<input class="field" data-f="start" type="time" aria-label="' + esc(t.starts) + '" value="' + x.start + '">' +
+      '<input class="field" data-f="end" type="time" aria-label="' + esc(t.ends) + '" value="' + x.end + '">' +
+      '<button class="xbtn" type="button" data-f="remove" aria-label="Remove"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '</div>';
+  }).join('');
+  var last = draft.tasks.slice().sort(function (a, b) { return toMin(b.end) - toMin(a.end); })[0];
+  $('vLeave').textContent = last ? hm(last.end) : '—';
+}
+$('rows').addEventListener('input', function (e) {
+  var row = e.target.closest('.trow'); if (!row) return;
+  var i = Number(row.dataset.i), f = e.target.dataset.f, task = draft.tasks[i];
+  if (f === 'name') { task.name = e.target.value; }
+  else if (f === 'icon') { task.icon = e.target.value; }
+  else if ((f === 'start' || f === 'end') && /^\d\d:\d\d$/.test(e.target.value)) {
+    task[f] = e.target.value;
+    row.classList.toggle('bad', toMin(task.end) <= toMin(task.start));
+    var last = draft.tasks.slice().sort(function (a, b) { return toMin(b.end) - toMin(a.end); })[0];
+    $('vLeave').textContent = last ? hm(last.end) : '—';
+  }
+});
+$('rows').addEventListener('change', function (e) { if (e.target.dataset.f === 'icon') draft.tasks[Number(e.target.closest('.trow').dataset.i)].icon = e.target.value; });
+$('rows').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-f="remove"]'); if (!b) return;
+  draft.tasks.splice(Number(b.closest('.trow').dataset.i), 1); renderRows();
+});
+$('addTask').addEventListener('click', function () {
+  var last = draft.tasks.slice().sort(function (a, b) { return toMin(b.end) - toMin(a.end); })[0];
+  var start = last ? last.end : '07:00', m = toMin(start) + 5;
+  draft.tasks.push({ key: null, name: null, icon: 'star', start: start, end: pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60) });
+  renderRows();
+});
+$('sLang').addEventListener('change', function (e) { draft.lang = e.target.value; renderSettings(); });
+$('sWarn').addEventListener('change', function (e) { draft.warnMinutes = Number(e.target.value); });
+$('sDial').addEventListener('change', function (e) { draft.dialMinutes = Number(e.target.value); });
+$('sChime').addEventListener('change', function (e) { draft.chime = e.target.checked; });
+$('sDays').addEventListener('click', function (e) {
+  var b = e.target.closest('.chip'); if (!b) return;
+  var d = Number(b.dataset.day), k = draft.days.indexOf(d);
+  if (k >= 0) draft.days.splice(k, 1); else draft.days.push(d);
+  b.classList.toggle('on', k < 0); b.setAttribute('aria-pressed', String(k < 0));
+});
+$('sCancel').addEventListener('click', closeSettings);
+$('sSave').addEventListener('click', function () {
+  var t = dtx();
+  if (draft.tasks.some(function (x) { return toMin(x.end) <= toMin(x.start); })) { $('saveMsg').textContent = t.badTimes; return; }
+  // A typed name equal to the default translation stays "default" so it follows the language.
+  draft.tasks.forEach(function (x) {
+    if (x.name != null) {
+      var trimmed = x.name.trim();
+      if (!trimmed || (x.key != null && trimmed === t.names[x.key])) x.name = null; else x.name = trimmed;
+    }
+  });
+  draft.tasks.sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
+  var next = clone(draft);
+  $('sSave').disabled = true;
+  saveSettings(next).then(function () {
+    S = merge(next); applySettings(); closeSettings();
+  }).catch(function () {
+    $('saveMsg').textContent = t.saveErr;
+  }).then(function () { $('sSave').disabled = false; });
+});
+
+// ---------- go ----------
+applySettings();
+loadSettings();
+setInterval(tick, 250);
+setInterval(function () { if ($('settings').hidden) loadSettings(); }, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>

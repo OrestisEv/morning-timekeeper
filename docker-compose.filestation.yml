@@ -1,0 +1,14 @@
+services:
+  timekeeper:
+    image: python:3.12-alpine
+    container_name: timekeeper
+    command: ["python", "-u", "/app/server.py"]
+    ports:
+      - "8700:8700"
+    volumes:
+      - /volume1/docker/timekeeper/app:/app:ro
+      - /volume1/docker/timekeeper/data:/data
+    environment:
+      - PORT=8700
+      - DATA_DIR=/data
+    restart: unless-stopped

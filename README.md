@@ -1,0 +1,225 @@
+# Morning Timekeeper
+
+A visual morning timer that helps kids understand time. It runs on a Synology NAS and is shown full screen on an iPad in the kitchen.
+
+A big coloured ring shows how much time is left for the current task (stand up, brush teeth and dress, eat, shoes and jacket). A small ring in the corner shows how long until we leave for school. Each task has its own colour and picture. The ring turns orange near the end, a chime plays when a new task starts, and a "Time for school!" screen celebrates at the end.
+
+![Timer running](docs/screenshots/run.png)
+
+| Last 2 minutes | Time for school | Portrait |
+|---|---|---|
+| ![Warning](docs/screenshots/warn.png) | ![Celebration](docs/screenshots/party.png) | ![Portrait](docs/screenshots/portrait.png) |
+
+| Edit screen | In Greek |
+|---|---|
+| ![Settings](docs/screenshots/settings.png) | ![Greek](docs/screenshots/greek.png) |
+
+---
+
+## Features
+
+- **Ring timer like a kitchen timer.** The colour fills clockwise from 0 and shrinks back as time runs out, with the remaining time (`12:58`) in the middle and minute numbers around the outside.
+- **Same scale for every task.** By default one full circle is 20 minutes, so a 10-minute task starts as half a circle. You can choose 15, 20, 30 or 60 minutes.
+- **"School in" mini ring** in the top-right corner, on a 60-minute scale.
+- **Task strip** across the top, with ticks for finished tasks.
+- **Orange warning** in the last 1, 2, 3 or 5 minutes, with "Almost done — hurry up!".
+- **Chime** when each task starts, and a short tune at departure time.
+- **"Time for school!" screen** for 30 minutes after the last task ends.
+- **School days only.** On other days it shows "No school today!".
+- **7 languages:** English, Français, Deutsch, Italiano, Polski, Ελληνικά, Español.
+- **Editable on the screen:** task names, pictures, start and end times, add or remove tasks, warning length, clock size, chime, school days and language.
+- **Kid-proof settings.** You have to press and hold the settings button for 1 second to open them.
+- **Settings are saved on the NAS**, so they survive restarts and can be changed from any device on the home network.
+- **Works landscape and portrait**, and can be added to the iPad home screen as a full-screen app.
+- **No dependencies.** The server uses only the Python standard library, and the app is a single HTML file with no framework.
+
+## Default schedule
+
+| # | Task | Starts | Ends |
+|---|---|---|---|
+| 1 | Stand up | 06:50 | 07:10 |
+| 2 | Brush teeth + Dress | 07:10 | 07:25 |
+| 3 | Eat | 07:25 | 07:35 |
+| 4 | Shoes + Jacket → go to school | 07:35 | 07:45 |
+
+## How it works
+
+```
+iPad (Safari, home-screen app)  ──http──▶  NAS :8700  (container "timekeeper")
+        │                                        │
+        │  timer runs on the iPad's own clock    ├─ serves app/static/index.html
+        │                                        └─ GET/PUT /api/settings  ──▶  /data/settings.json
+```
+
+- The page does all the timing in the browser, using the iPad's clock.
+- `server.py` serves the page and stores the settings in `/data/settings.json`. That file is mapped to `/volume1/docker/timekeeper/data` on the NAS.
+- The iPad also keeps a local copy of the settings, so the timer still works if the NAS is briefly unreachable.
+- The iPad reloads the settings every 5 minutes, so a change made from a phone shows up by itself.
+
+## Project structure
+
+```
+morning-timekeeper/
+├── app/
+│   ├── server.py                 # tiny web server (Python standard library only)
+│   └── static/
+│       ├── index.html            # the whole app: timer, settings, translations
+│       ├── manifest.json         # home-screen app info
+│       ├── apple-touch-icon.png  # iPad home-screen icon
+│       └── icon-512.png
+├── data/                         # settings.json is written here at runtime (not in Git)
+├── docs/screenshots/
+├── Dockerfile
+├── docker-compose.yml            # Option A: Portainer builds from this Git repo
+├── docker-compose.filestation.yml# Option B: files copied to the NAS by hand
+└── README.md
+```
+
+---
+
+## Install on the Synology NAS
+
+Requirements: Synology DSM 7 with Container Manager and Portainer. The app uses port **8700**.
+
+> **Already deployed the File Station version?** In Portainer, open **Stacks → timekeeper → Delete this stack** before you use Option A. Both use the container name `timekeeper`. Your settings stay safe in `/volume1/docker/timekeeper/data`.
+
+### Option A — Portainer straight from GitHub (recommended)
+
+**1. Create the data folder.** In **File Station**, open the shared folder **docker**. Create a folder `timekeeper`, and inside it a folder `data`.
+
+**2. Make a GitHub access token** (needed because the repo is private).
+1. Go to GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+2. **Repository access:** Only select repositories → `morning-timekeeper`.
+3. **Permissions:** Repository permissions → **Contents: Read-only**.
+4. Generate the token and copy it. You'll paste it into Portainer next.
+
+**3. Create the stack in Portainer.**
+1. Open `https://<NAS-IP>:9443` and choose the **local** environment.
+2. Go to **Stacks → + Add stack**.
+3. **Name:** `timekeeper`
+4. **Build method:** **Repository**
+5. **Repository URL:** `https://github.com/OrestisEv/morning-timekeeper`
+6. **Repository reference:** `refs/heads/main`
+7. **Compose path:** `docker-compose.yml`
+8. Turn on **Authentication**. **Username:** `OrestisEv`. **Personal Access Token:** the token from step 2.
+9. Click **Deploy the stack**. The first build takes about a minute, because it downloads the small Python image.
+
+**Updating later:** go to **Stacks → timekeeper → Pull and redeploy**, and tick re-pull/rebuild if Portainer offers it. Your settings are kept.
+
+### Option B — Copy the files by hand (File Station)
+
+1. In **File Station**, create this layout under the shared folder **docker** and upload the files from this repo:
+   ```
+   docker/timekeeper/
+   ├── data/                       (empty)
+   └── app/
+       ├── server.py
+       └── static/  index.html, manifest.json, apple-touch-icon.png, icon-512.png
+   ```
+2. In Portainer, go to **Stacks → + Add stack**. Name it `timekeeper`, choose **Web editor**, paste the contents of `docker-compose.filestation.yml`, and click **Deploy the stack**.
+
+**Updating later:** replace `index.html` in File Station and reload the page; no restart is needed. If `server.py` changes, restart the container in Portainer.
+
+### Check that it runs
+
+1. In Portainer, go to **Containers**. `timekeeper` should say **running**.
+2. Its **Logs** should show `Morning Timekeeper running on port 8700`.
+3. In a browser, open `http://<NAS-IP>:8700`. You should see **Tap to start**.
+4. Optional: `http://<NAS-IP>:8700/health` should answer `{"ok": true}`.
+
+---
+
+## Set up the iPad (once)
+
+1. In **Safari**, open `http://<NAS-IP>:8700`.
+2. Tap **Share → Add to Home Screen**, name it `Timekeeper`, and tap **Add**. Open it from that icon to get full screen with no Safari bars.
+3. **Keep the screen on:** go to **Settings → Display & Brightness → Auto-Lock → Never**.
+   (The browser's "keep awake" feature only works on `https://` pages, so on a home network this setting is the reliable way.)
+4. **Optional, keeps the kids in the app:** go to **Settings → Accessibility → Guided Access**, turn it on, and set **Display Auto-Lock → Never**. Then triple-click the top button while the app is open.
+5. Keep the iPad plugged in and the volume up.
+
+## Every morning
+
+Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap, so this is needed each time the app is opened. If the app stays open overnight, it keeps running.
+
+| When | What the screen shows |
+|---|---|
+| Before the first task | "Good morning! We start at 6:50" |
+| During the tasks | Ring timer, task card, task strip, "School in" mini ring |
+| Last *n* minutes of a task | Ring and text turn orange: "Almost done — hurry up!" |
+| End of the last task (+30 min) | "Time for school!" with confetti and all tasks ticked |
+| Later | "See you tomorrow!" |
+| Not a school day | "No school today!" |
+
+## Changing the settings
+
+**Press and hold** the settings button (top-left) for **1 second**. A quick tap does nothing.
+
+| Setting | What it does |
+|---|---|
+| Language | English, Français, Deutsch, Italiano, Polski, Ελληνικά, Español. Default task names follow the language, and names you typed yourself stay as written. |
+| Tasks | Name, picture (Sunrise, Tooth + T-shirt, Breakfast bowl, Shoe + Jacket, Backpack, Star), start and end time. You can add and remove tasks. |
+| Leave for school | Shown automatically: the end of the last task. |
+| Turn orange before the end | 1, 2, 3 or 5 minutes. |
+| Clock size | Minutes in one full circle: 15, 20, 30 or 60. |
+| Chime | Sound when a new task starts. |
+| School days | The days the timer runs. Default is Monday to Friday. |
+
+**Save** writes everything to the NAS. You can also open `http://<NAS-IP>:8700` on a phone and change the settings there; the iPad picks the changes up within 5 minutes.
+
+---
+
+## Settings file and API
+
+`/volume1/docker/timekeeper/data/settings.json`:
+
+```json
+{
+  "lang": "en",
+  "warnMinutes": 2,
+  "chime": true,
+  "dialMinutes": 20,
+  "days": [1, 2, 3, 4, 5],
+  "tasks": [
+    { "key": 0, "name": null, "icon": "sun",   "start": "06:50", "end": "07:10" },
+    { "key": 1, "name": null, "icon": "teeth", "start": "07:10", "end": "07:25" },
+    { "key": 2, "name": null, "icon": "eat",   "start": "07:25", "end": "07:35" },
+    { "key": 3, "name": null, "icon": "shoe",  "start": "07:35", "end": "07:45" }
+  ]
+}
+```
+
+- `days` uses 0 = Sunday … 6 = Saturday.
+- `key` points to a built-in task name, which is translated into the chosen language. A `name` set to text replaces it.
+- `icon` is one of `sun`, `teeth`, `eat`, `shoe`, `bag`, `star`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/` | The app |
+| `GET` | `/api/settings` | Current settings (`{}` if none saved yet) |
+| `PUT` | `/api/settings` | Save settings (JSON, max 64 KB) |
+| `GET` | `/health` | `{"ok": true}` |
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Page doesn't load | Check that the container is running in Portainer, and that you used `http://` (not `https://`) and port `8700`. |
+| "Could not save. Is the NAS on?" | Make sure `/volume1/docker/timekeeper/data` exists, then restart the container. |
+| No sound | Tap **Tap to start**, turn the volume up, and check that **Chime** is on in settings. |
+| Screen goes dark | Set **Auto-Lock → Never**, or use Guided Access with **Display Auto-Lock → Never**. |
+| Wrong times | The app uses the iPad's clock. Check **Settings → General → Date & Time**. |
+| Portainer Git deploy fails with "authentication required" | The token has expired or lacks **Contents: Read-only** on this repo. |
+
+## Notes and limits
+
+- **Home network only.** The NAS isn't exposed to the internet. It also works over Tailscale if the iPad is on your tailnet.
+- **The rounded font (Fredoka) loads from Google Fonts.** Without internet, the iPad uses its normal font. Greek uses *M PLUS Rounded 1c*, because Fredoka has no Greek letters.
+- **The translations haven't been checked by native speakers yet.** Corrections are welcome.
+
+## Ideas for later
+
+- Show the next task during a gap between tasks.
+- Separate schedules for different days, such as a shorter Wednesday.
+- Optional spoken announcements ("Time to eat!").
+- HTTPS through the NAS reverse proxy, so the screen can stay awake without changing Auto-Lock.
