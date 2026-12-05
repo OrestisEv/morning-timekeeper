@@ -1,5 +1,7 @@
 # Morning Timekeeper
 
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE.md)
+
 A visual morning timer that helps kids understand time. It runs on a Synology NAS and is shown full screen on an iPad in the kitchen.
 
 A big coloured ring shows how much time is left for the current task (stand up, brush teeth and dress, eat, shoes and jacket). A small ring in the corner shows how long until we leave for school. Each task has its own colour and picture. The ring turns orange near the end, a chime plays when a new task starts, and a "Time for school!" screen celebrates at the end.
@@ -87,13 +89,7 @@ Requirements: Synology DSM 7 with Container Manager and Portainer. The app uses 
 
 **1. Create the data folder.** In **File Station**, open the shared folder **docker**. Create a folder `timekeeper`, and inside it a folder `data`.
 
-**2. Make a GitHub access token** (needed because the repo is private).
-1. Go to GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
-2. **Repository access:** Only select repositories → `morning-timekeeper`.
-3. **Permissions:** Repository permissions → **Contents: Read-only**.
-4. Generate the token and copy it. You'll paste it into Portainer next.
-
-**3. Create the stack in Portainer.**
+**2. Create the stack in Portainer.**
 1. Open `https://<NAS-IP>:9443` and choose the **local** environment.
 2. Go to **Stacks → + Add stack**.
 3. **Name:** `timekeeper`
@@ -101,7 +97,7 @@ Requirements: Synology DSM 7 with Container Manager and Portainer. The app uses 
 5. **Repository URL:** `https://github.com/OrestisEv/morning-timekeeper`
 6. **Repository reference:** `refs/heads/main`
 7. **Compose path:** `docker-compose.yml`
-8. Turn on **Authentication**. **Username:** `OrestisEv`. **Personal Access Token:** the token from step 2.
+8. Leave **Authentication** off, because the repo is public.
 9. Click **Deploy the stack**. The first build takes about a minute, because it downloads the small Python image.
 
 **Updating later:** go to **Stacks → timekeeper → Pull and redeploy**, and tick re-pull/rebuild if Portainer offers it. Your settings are kept.
@@ -209,7 +205,6 @@ Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap
 | No sound | Tap **Tap to start**, turn the volume up, and check that **Chime** is on in settings. |
 | Screen goes dark | Set **Auto-Lock → Never**, or use Guided Access with **Display Auto-Lock → Never**. |
 | Wrong times | The app uses the iPad's clock. Check **Settings → General → Date & Time**. |
-| Portainer Git deploy fails with "authentication required" | The token has expired or lacks **Contents: Read-only** on this repo. |
 
 ## Notes and limits
 
@@ -223,3 +218,17 @@ Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap
 - Separate schedules for different days, such as a shorter Wednesday.
 - Optional spoken announcements ("Time to eat!").
 - HTTPS through the NAS reverse proxy, so the screen can stay awake without changing Auto-Lock.
+
+## Licence
+
+Copyright © 2026 Orestis Evangelatos.
+
+This project is released under the **[PolyForm Noncommercial License 1.0.0](LICENSE.md)**.
+
+- ✅ **You can** use it at home, at school, or in a charity or other non-profit. You can also fork it, change it and share your version.
+- ✅ **When you share it,** include the licence and the `Required Notice:` line from [LICENSE.md](LICENSE.md).
+- ❌ **You can't** use it for anything commercial. That includes selling it, building a paid product or service on it, or using it in a business.
+
+If you'd like to use it commercially, open an issue to ask.
+
+> Note: because it forbids commercial use, this is a *source-available* licence, not an OSI-approved "open source" licence.
