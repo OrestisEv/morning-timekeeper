@@ -23,7 +23,7 @@ button,input,select{font-family:inherit;color:inherit}
 #app{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:14px;padding:max(20px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}
 .left{display:flex;align-items:center;gap:14px;flex:0 0 auto}
-.iconbtn{width:56px;height:56px;border-radius:18px;background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;position:relative;overflow:hidden;padding:0}
+.iconbtn{width:56px;height:56px;border-radius:18px;background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;position:relative;overflow:hidden;padding:0;touch-action:none;-webkit-touch-callout:none}
 .iconbtn .fill{position:absolute;inset:auto 0 0 0;height:0;background:#D6E2FB;transition:height 0s}
 .iconbtn.holding .fill{height:100%;transition:height 1s linear}
 .iconbtn svg{position:relative}
@@ -34,9 +34,9 @@ button,input,select{font-family:inherit;color:inherit}
 #steps .dot{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;border:3px solid #C9D2EE;background:#fff;color:var(--muted)}
 #steps .lbl{font-size:14px;line-height:1.15;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .school{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:4px 6px 4px 16px;flex:0 0 auto}
-.school .words{display:flex;flex-direction:column;font-size:17px;font-weight:600;line-height:1.1}
-.mini{position:relative;width:64px;height:64px}
-.mini span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.school .words{display:flex;flex-direction:column;font-size:18px;font-weight:600;line-height:1.1;max-width:150px;overflow-wrap:anywhere}
+.mini{position:relative;width:96px;height:96px}
+.mini span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
 #run{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4vw}
 #dial{width:min(100%,52vw);max-height:100%;aspect-ratio:1/1;flex:0 1 auto}
 .card{width:min(38vw,440px);display:flex;flex-direction:column;align-items:flex-start;gap:14px;background:#fff;border:4px solid var(--c,var(--blue));border-radius:32px;padding:28px 32px}
@@ -87,12 +87,23 @@ button,input,select{font-family:inherit;color:inherit}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
 .toggle input{width:32px;height:32px;accent-color:var(--blue)}
 #saveMsg{color:var(--warnText);font-size:18px;min-height:22px}
+#toast{position:fixed;left:50%;bottom:max(32px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 26px;border-radius:18px;font-size:20px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:90vw}
+#toast.show{opacity:1}
+.crow{display:flex;flex-direction:column;gap:8px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 4px var(--ink)}
+.chip .rainbow{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-3px;background:conic-gradient(#2F6FE0 0 25%,#7C4DDB 0 50%,#0E8F63 0 75%,#D6337F 0)}
+.swcustom{width:56px;height:44px;border:2px solid var(--line);border-radius:12px;padding:2px;background:#fff;cursor:pointer}
+.swcustom.on{border-color:var(--ink);border-width:4px}
 @media (orientation:portrait){
   #run{flex-direction:column;gap:3vh}
   #dial{width:min(88vw,56vh)}
   .card{width:min(88vw,620px);flex-direction:row;align-items:center;padding:18px 24px}
   #icons svg{width:80px;height:80px}
-  #steps li{width:84px}
+  .top{flex-wrap:wrap;row-gap:10px}
+  #steps{order:3;width:100%}
+  #steps li{width:96px}
   .trow{grid-template-columns:40px minmax(0,1fr) 140px 132px 132px 48px;gap:8px}
 }
 </style>
@@ -112,10 +123,10 @@ button,input,select{font-family:inherit;color:inherit}
     </div>
     <ol id="steps" aria-label="Tasks"></ol>
     <div class="school" id="schoolBox">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M12 5V1.5h4"/></svg>
+      <svg id="schoolIcon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/><path d="M12 5V1.5h4"/></svg>
       <span class="words"><span id="schoolA"></span><span id="schoolB"></span></span>
       <div class="mini" role="img" id="miniBox">
-        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E6ECF8"/><path id="miniWedge" fill="#1F2544"/><circle cx="32" cy="32" r="21" fill="#fff"/></svg>
+        <svg width="96" height="96" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#E6ECF8"/><g id="miniWedge"></g><circle cx="32" cy="32" r="21" fill="#fff"/></svg>
         <span id="totalLeft"></span>
       </div>
     </div>
@@ -124,7 +135,7 @@ button,input,select{font-family:inherit;color:inherit}
   <main id="run" hidden>
     <svg id="dial" viewBox="0 0 600 600" role="img">
       <circle cx="300" cy="300" r="240" fill="#E6ECF8"/>
-      <path id="wedge"/>
+      <g id="wedge"></g>
       <circle cx="300" cy="300" r="123" fill="#fff"/>
       <g id="ticks" fill="#1F2544"></g>
       <g id="labels" font-size="26" font-weight="500" fill="#1F2544" text-anchor="middle" dominant-baseline="central"></g>
@@ -179,8 +190,17 @@ button,input,select{font-family:inherit;color:inherit}
     <label class="panel"><span class="k" id="kDial"></span><select id="sDial" class="field"></select><span class="k" id="kDialSub" style="font-size:14px"></span></label>
     <label class="panel toggle"><span><b id="kChime" style="font-size:22px"></b><br><span class="k" id="kChimeSub"></span></span><input type="checkbox" id="sChime"></label>
     <div class="panel" style="grid-column:1/-1"><span class="k" id="kDays"></span><div class="chips" id="sDays"></div></div>
+    <div class="panel" style="grid-column:1/-1;gap:16px">
+      <b id="kClocks" style="font-size:22px"></b>
+      <div class="crow"><span class="k" id="kBig"></span><div class="chips" id="sLayout"></div></div>
+      <div class="crow"><span class="k" id="kTaskColor"></span><div class="swatches" id="swTask" data-key="taskColor" data-auto="1"></div></div>
+      <div class="crow"><span class="k" id="kSchoolColor"></span><div class="swatches" id="swSchool" data-key="schoolColor" data-auto="1"></div></div>
+      <div class="crow"><span class="k" id="kWarnColor"></span><div class="swatches" id="swWarn" data-key="warnColor"></div></div>
+    </div>
   </div>
 </div>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -197,7 +217,7 @@ var T = {
     title: 'Edit morning', save: 'Save', cancel: 'Cancel', task: 'Task', picture: 'Picture', starts: 'Starts', ends: 'Ends', add: '+ Add task',
     leave: 'Leave for school', leaveSub: 'End of the last task', warn: 'Turn orange before the end', chime: 'Chime', chimeSub: 'When a new task starts', language: 'Language',
     pics: ['Sunrise', 'Tooth + T-shirt', 'Breakfast bowl', 'Shoe + Jacket', 'Backpack', 'Star'], newTask: 'New task', dial: 'Clock size', dialSub: 'Minutes in one full circle',
-    days: 'School days', saveErr: 'Could not save. Is the NAS on?', badTimes: 'Each task must end after it starts.' },
+    days: 'School days', saveErr: 'Could not save. Is the NAS on?', badTimes: 'Each task must end after it starts.', clocks: 'Clocks', bigClock: 'Big clock in the middle', optTask: 'Current task', optSchool: 'Time to school', taskColor: 'Task clock colour', schoolColor: 'School clock colour', warnColor: 'Warning colour', auto: 'Each task its own colour', custom: 'Other colour', holdHint: 'Hold for 1 second to open settings' },
   fr: { label: 'Français', names: ['Se lever', "Se brosser les dents + S'habiller", 'Manger', 'Chaussures + Veste'], shorts: ['Se lever', 'Dents + Habits', 'Manger', 'Chaussures'],
     left: function (n) { return n + (n === 1 ? ' minute restante' : ' minutes restantes'); }, mins: function (n) { return n + (n === 1 ? ' minute' : ' minutes'); },
     hurry: 'Presque fini — dépêche-toi !', schoolA: 'École', schoolB: 'dans', chimeOn: 'Son activé', chimeOff: 'Son coupé', hello: 'Bonjour !', startAt: 'On commence à',
@@ -206,7 +226,7 @@ var T = {
     title: 'Modifier le matin', save: 'Enregistrer', cancel: 'Annuler', task: 'Tâche', picture: 'Image', starts: 'Début', ends: 'Fin', add: '+ Ajouter une tâche',
     leave: "Départ pour l'école", leaveSub: 'Fin de la dernière tâche', warn: 'Passer en orange avant la fin', chime: 'Son', chimeSub: 'Quand une nouvelle tâche commence', language: 'Langue',
     pics: ['Lever du soleil', 'Dent + T-shirt', 'Bol du petit-déjeuner', 'Chaussure + Veste', 'Cartable', 'Étoile'], newTask: 'Nouvelle tâche', dial: "Taille de l'horloge", dialSub: 'Minutes pour un tour complet',
-    days: "Jours d'école", saveErr: "Impossible d'enregistrer. Le NAS est-il allumé ?", badTimes: 'Chaque tâche doit finir après son début.' },
+    days: "Jours d'école", saveErr: "Impossible d'enregistrer. Le NAS est-il allumé ?", badTimes: 'Chaque tâche doit finir après son début.', clocks: 'Horloges', bigClock: 'Grande horloge au centre', optTask: 'Tâche en cours', optSchool: "Temps avant l'école", taskColor: "Couleur de l'horloge des tâches", schoolColor: "Couleur de l'horloge de l'école", warnColor: "Couleur d'alerte", auto: 'Une couleur par tâche', custom: 'Autre couleur', holdHint: 'Maintiens 1 seconde pour ouvrir les réglages' },
   de: { label: 'Deutsch', names: ['Aufstehen', 'Zähne putzen + Anziehen', 'Essen', 'Schuhe + Jacke'], shorts: ['Aufstehen', 'Zähne + Anziehen', 'Essen', 'Schuhe + Los'],
     left: function (n) { return 'noch ' + n + (n === 1 ? ' Minute' : ' Minuten'); }, mins: function (n) { return n + (n === 1 ? ' Minute' : ' Minuten'); },
     hurry: 'Fast fertig — beeil dich!', schoolA: 'Schule', schoolB: 'in', chimeOn: 'Ton an', chimeOff: 'Ton aus', hello: 'Guten Morgen!', startAt: 'Wir starten um',
@@ -215,7 +235,7 @@ var T = {
     title: 'Morgen bearbeiten', save: 'Speichern', cancel: 'Abbrechen', task: 'Aufgabe', picture: 'Bild', starts: 'Beginn', ends: 'Ende', add: '+ Aufgabe hinzufügen',
     leave: 'Los zur Schule', leaveSub: 'Ende der letzten Aufgabe', warn: 'Vor dem Ende orange werden', chime: 'Ton', chimeSub: 'Wenn eine neue Aufgabe beginnt', language: 'Sprache',
     pics: ['Sonnenaufgang', 'Zahn + T-Shirt', 'Frühstücksschüssel', 'Schuh + Jacke', 'Schulranzen', 'Stern'], newTask: 'Neue Aufgabe', dial: 'Uhrgröße', dialSub: 'Minuten für eine ganze Runde',
-    days: 'Schultage', saveErr: 'Speichern fehlgeschlagen. Ist das NAS an?', badTimes: 'Jede Aufgabe muss nach ihrem Beginn enden.' },
+    days: 'Schultage', saveErr: 'Speichern fehlgeschlagen. Ist das NAS an?', badTimes: 'Jede Aufgabe muss nach ihrem Beginn enden.', clocks: 'Uhren', bigClock: 'Große Uhr in der Mitte', optTask: 'Aktuelle Aufgabe', optSchool: 'Zeit bis zur Schule', taskColor: 'Farbe der Aufgabenuhr', schoolColor: 'Farbe der Schuluhr', warnColor: 'Warnfarbe', auto: 'Jede Aufgabe in eigener Farbe', custom: 'Andere Farbe', holdHint: '1 Sekunde gedrückt halten, um die Einstellungen zu öffnen' },
   it: { label: 'Italiano', names: ['Alzarsi', 'Lavarsi i denti + Vestirsi', 'Mangiare', 'Scarpe + Giacca'], shorts: ['Alzarsi', 'Denti + Vestiti', 'Mangiare', 'Scarpe + Via'],
     left: function (n) { return n === 1 ? 'manca 1 minuto' : 'mancano ' + n + ' minuti'; }, mins: function (n) { return n + (n === 1 ? ' minuto' : ' minuti'); },
     hurry: 'Quasi finito — sbrigati!', schoolA: 'Scuola', schoolB: 'tra', chimeOn: 'Suono attivo', chimeOff: 'Suono spento', hello: 'Buongiorno!', startAt: 'Si comincia alle',
@@ -224,7 +244,7 @@ var T = {
     title: 'Modifica la mattina', save: 'Salva', cancel: 'Annulla', task: 'Attività', picture: 'Immagine', starts: 'Inizio', ends: 'Fine', add: '+ Aggiungi attività',
     leave: 'Partenza per la scuola', leaveSub: "Fine dell'ultima attività", warn: 'Arancione prima della fine', chime: 'Suono', chimeSub: 'Quando inizia una nuova attività', language: 'Lingua',
     pics: ['Alba', 'Dente + Maglietta', 'Ciotola della colazione', 'Scarpa + Giacca', 'Zaino', 'Stella'], newTask: 'Nuova attività', dial: "Dimensione dell'orologio", dialSub: 'Minuti per un giro completo',
-    days: 'Giorni di scuola', saveErr: 'Salvataggio non riuscito. Il NAS è acceso?', badTimes: 'Ogni attività deve finire dopo il suo inizio.' },
+    days: 'Giorni di scuola', saveErr: 'Salvataggio non riuscito. Il NAS è acceso?', badTimes: 'Ogni attività deve finire dopo il suo inizio.', clocks: 'Orologi', bigClock: 'Orologio grande al centro', optTask: 'Attività in corso', optSchool: 'Tempo per la scuola', taskColor: "Colore dell'orologio attività", schoolColor: "Colore dell'orologio scuola", warnColor: "Colore d'avviso", auto: 'Un colore per attività', custom: 'Altro colore', holdHint: 'Tieni premuto 1 secondo per aprire le impostazioni' },
   pl: { label: 'Polski', names: ['Wstawanie', 'Mycie zębów + Ubieranie', 'Jedzenie', 'Buty + Kurtka'], shorts: ['Wstawanie', 'Zęby + Ubranie', 'Jedzenie', 'Buty + Wyjście'],
     left: function (n) { if (n === 1) return 'została 1 minuta'; var w = plPlural(n); return (w === 'minuty' ? 'zostały ' : 'zostało ') + n + ' ' + w; },
     mins: function (n) { return n + ' ' + (n === 1 ? 'minuta' : plPlural(n)); },
@@ -234,7 +254,7 @@ var T = {
     title: 'Edytuj poranek', save: 'Zapisz', cancel: 'Anuluj', task: 'Zadanie', picture: 'Obrazek', starts: 'Początek', ends: 'Koniec', add: '+ Dodaj zadanie',
     leave: 'Wyjście do szkoły', leaveSub: 'Koniec ostatniego zadania', warn: 'Pomarańczowy przed końcem', chime: 'Dźwięk', chimeSub: 'Gdy zaczyna się nowe zadanie', language: 'Język',
     pics: ['Wschód słońca', 'Ząb + Koszulka', 'Miska śniadania', 'But + Kurtka', 'Plecak', 'Gwiazdka'], newTask: 'Nowe zadanie', dial: 'Rozmiar zegara', dialSub: 'Minuty na pełne koło',
-    days: 'Dni szkolne', saveErr: 'Nie udało się zapisać. Czy NAS jest włączony?', badTimes: 'Każde zadanie musi kończyć się po swoim początku.' },
+    days: 'Dni szkolne', saveErr: 'Nie udało się zapisać. Czy NAS jest włączony?', badTimes: 'Każde zadanie musi kończyć się po swoim początku.', clocks: 'Zegary', bigClock: 'Duży zegar na środku', optTask: 'Bieżące zadanie', optSchool: 'Czas do szkoły', taskColor: 'Kolor zegara zadań', schoolColor: 'Kolor zegara szkoły', warnColor: 'Kolor ostrzeżenia', auto: 'Każde zadanie ma swój kolor', custom: 'Inny kolor', holdHint: 'Przytrzymaj 1 sekundę, aby otworzyć ustawienia' },
   el: { label: 'Ελληνικά', names: ['Ξύπνημα', 'Βούρτσισμα δοντιών + Ντύσιμο', 'Φαγητό', 'Παπούτσια + Μπουφάν'], shorts: ['Ξύπνημα', 'Δόντια + Ντύσιμο', 'Φαγητό', 'Παπούτσια'],
     left: function (n) { return n === 1 ? 'απομένει 1 λεπτό' : 'απομένουν ' + n + ' λεπτά'; }, mins: function (n) { return n + (n === 1 ? ' λεπτό' : ' λεπτά'); },
     hurry: 'Σχεδόν τέλος — βιάσου!', schoolA: 'Σχολείο', schoolB: 'σε', chimeOn: 'Ήχος ανοιχτός', chimeOff: 'Ήχος κλειστός', hello: 'Καλημέρα!', startAt: 'Ξεκινάμε στις',
@@ -243,7 +263,7 @@ var T = {
     title: 'Επεξεργασία πρωινού', save: 'Αποθήκευση', cancel: 'Ακύρωση', task: 'Εργασία', picture: 'Εικόνα', starts: 'Αρχή', ends: 'Τέλος', add: '+ Προσθήκη εργασίας',
     leave: 'Φεύγουμε για σχολείο', leaveSub: 'Τέλος της τελευταίας εργασίας', warn: 'Πορτοκαλί πριν το τέλος', chime: 'Ήχος', chimeSub: 'Όταν ξεκινά νέα εργασία', language: 'Γλώσσα',
     pics: ['Ανατολή', 'Δόντι + Μπλουζάκι', 'Μπολ πρωινού', 'Παπούτσι + Μπουφάν', 'Σχολική τσάντα', 'Αστέρι'], newTask: 'Νέα εργασία', dial: 'Μέγεθος ρολογιού', dialSub: 'Λεπτά για έναν πλήρη κύκλο',
-    days: 'Μέρες σχολείου', saveErr: 'Δεν αποθηκεύτηκε. Είναι ανοιχτό το NAS;', badTimes: 'Κάθε εργασία πρέπει να τελειώνει μετά την αρχή της.' },
+    days: 'Μέρες σχολείου', saveErr: 'Δεν αποθηκεύτηκε. Είναι ανοιχτό το NAS;', badTimes: 'Κάθε εργασία πρέπει να τελειώνει μετά την αρχή της.', clocks: 'Ρολόγια', bigClock: 'Μεγάλο ρολόι στη μέση', optTask: 'Τρέχουσα εργασία', optSchool: 'Χρόνος για σχολείο', taskColor: 'Χρώμα ρολογιού εργασιών', schoolColor: 'Χρώμα ρολογιού σχολείου', warnColor: 'Χρώμα προειδοποίησης', auto: 'Κάθε εργασία με το δικό της χρώμα', custom: 'Άλλο χρώμα', holdHint: 'Κράτα πατημένο 1 δευτερόλεπτο για τις ρυθμίσεις' },
   es: { label: 'Español', names: ['Levantarse', 'Lavarse los dientes + Vestirse', 'Comer', 'Zapatos + Chaqueta'], shorts: ['Levantarse', 'Dientes + Ropa', 'Comer', 'Zapatos + ¡Ya!'],
     left: function (n) { return n === 1 ? 'queda 1 minuto' : 'quedan ' + n + ' minutos'; }, mins: function (n) { return n + (n === 1 ? ' minuto' : ' minutos'); },
     hurry: 'Casi listo — ¡date prisa!', schoolA: 'Cole', schoolB: 'en', chimeOn: 'Sonido activado', chimeOff: 'Sonido desactivado', hello: '¡Buenos días!', startAt: 'Empezamos a las',
@@ -252,10 +272,11 @@ var T = {
     title: 'Editar la mañana', save: 'Guardar', cancel: 'Cancelar', task: 'Tarea', picture: 'Imagen', starts: 'Inicio', ends: 'Fin', add: '+ Añadir tarea',
     leave: 'Salida al cole', leaveSub: 'Fin de la última tarea', warn: 'Naranja antes del final', chime: 'Sonido', chimeSub: 'Cuando empieza una nueva tarea', language: 'Idioma',
     pics: ['Amanecer', 'Diente + Camiseta', 'Tazón de desayuno', 'Zapato + Chaqueta', 'Mochila', 'Estrella'], newTask: 'Nueva tarea', dial: 'Tamaño del reloj', dialSub: 'Minutos en una vuelta completa',
-    days: 'Días de cole', saveErr: 'No se pudo guardar. ¿Está encendido el NAS?', badTimes: 'Cada tarea debe terminar después de empezar.' }
+    days: 'Días de cole', saveErr: 'No se pudo guardar. ¿Está encendido el NAS?', badTimes: 'Cada tarea debe terminar después de empezar.', clocks: 'Relojes', bigClock: 'Reloj grande en el centro', optTask: 'Tarea actual', optSchool: 'Tiempo para el cole', taskColor: 'Color del reloj de tareas', schoolColor: 'Color del reloj del cole', warnColor: 'Color de aviso', auto: 'Cada tarea con su color', custom: 'Otro color', holdHint: 'Mantén pulsado 1 segundo para abrir los ajustes' }
 };
 var LANGS = ['en', 'fr', 'de', 'it', 'pl', 'el', 'es'];
 var PICS = ['sun', 'teeth', 'eat', 'shoe', 'bag', 'star'];
+var SWATCHES = ['#2F6FE0', '#7C4DDB', '#0E8F63', '#D6337F', '#E8590C', '#A16207', '#0E7490', '#DC2626', '#1F2544'];
 var COLORS = ['#2F6FE0', '#7C4DDB', '#0E8F63', '#D6337F', '#B4540A', '#0E7490', '#6D28D9', '#BE123C'];
 
 // ---------- icons (stroke drawings) ----------
@@ -274,6 +295,7 @@ var ICON = {
 // ---------- settings ----------
 var DEFAULTS = {
   lang: 'en', warnMinutes: 2, chime: true, dialMinutes: 20, days: [1, 2, 3, 4, 5],
+  layout: 'task', taskColor: 'auto', schoolColor: '#1F2544', warnColor: '#E8590C',
   tasks: [
     { key: 0, name: null, icon: 'sun', start: '06:50', end: '07:10' },
     { key: 1, name: null, icon: 'teeth', start: '07:10', end: '07:25' },
@@ -290,6 +312,11 @@ function merge(raw) {
   if ([1, 2, 3, 5].indexOf(Number(raw.warnMinutes)) >= 0) s.warnMinutes = Number(raw.warnMinutes);
   if (typeof raw.chime === 'boolean') s.chime = raw.chime;
   if ([15, 20, 30, 60].indexOf(Number(raw.dialMinutes)) >= 0) s.dialMinutes = Number(raw.dialMinutes);
+  if (raw.layout === 'task' || raw.layout === 'school') s.layout = raw.layout;
+  var hex = /^#[0-9a-fA-F]{6}$/;
+  if (raw.taskColor === 'auto' || hex.test(raw.taskColor)) s.taskColor = raw.taskColor;
+  if (raw.schoolColor === 'auto' || hex.test(raw.schoolColor)) s.schoolColor = raw.schoolColor;
+  if (hex.test(raw.warnColor)) s.warnColor = raw.warnColor;
   if (Array.isArray(raw.days)) s.days = raw.days.filter(function (d) { return d >= 0 && d <= 6; });
   if (Array.isArray(raw.tasks)) {
     s.tasks = raw.tasks.filter(function (t) { return t && /^\d\d:\d\d$/.test(t.start) && /^\d\d:\d\d$/.test(t.end); }).map(function (t) {
@@ -303,7 +330,7 @@ function lsGet() { try { return JSON.parse(localStorage.getItem('timekeeper') ||
 function lsSet(v) { try { localStorage.setItem('timekeeper', JSON.stringify(v)); } catch (e) {} }
 function loadSettings() {
   return fetch('api/settings', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (raw) {
-    if (raw && raw.tasks) { lsSet(raw); return raw; }
+    if (raw && typeof raw === 'object' && Object.keys(raw).length) { lsSet(raw); return raw; }
     return lsGet();
   }).catch(function () { return lsGet(); }).then(function (raw) { S = merge(raw); applySettings(); });
 }
@@ -332,8 +359,31 @@ function arc(c, r, f) {
 }
 
 // ---------- dial ----------
+function colorForTask(i) { return S.taskColor === 'auto' ? COLORS[i % COLORS.length] : S.taskColor; }
+function pt(c, r, f) { var a = f * 2 * Math.PI; return (c + r * Math.sin(a)).toFixed(2) + ' ' + (c - r * Math.cos(a)).toFixed(2); }
+// one coloured slice of the ring, from f1 to f2 (fractions of a full turn, clockwise from 12 o'clock)
+function slice(c, r, f1, f2, color, stroke) {
+  if (!(f2 - f1 > 0)) return '';
+  var d;
+  if (f2 - f1 >= 0.999) d = 'M' + c + ' ' + (c - r) + ' A' + r + ' ' + r + ' 0 1 1 ' + c + ' ' + (c + r) + ' A' + r + ' ' + r + ' 0 1 1 ' + c + ' ' + (c - r) + ' Z';
+  else d = 'M' + c + ' ' + c + ' L' + pt(c, r, f1) + ' A' + r + ' ' + r + ' 0 ' + (f2 - f1 > 0.5 ? 1 : 0) + ' 1 ' + pt(c, r, f2) + ' Z';
+  return '<path d="' + d + '" fill="' + color + '"' + (stroke ? ' stroke="#fff" stroke-width="' + stroke + '" stroke-linejoin="round"' : '') + '/>';
+}
+// the "time to school" ring: one colour, or every remaining task in its own colour
+function schoolSlices(c, r, dial, now, tasks) {
+  if (!tasks.length) return '';
+  var leave = toMin(tasks[tasks.length - 1].end);
+  if (S.schoolColor !== 'auto') return slice(c, r, 0, Math.min(1, (leave - now) / dial), S.schoolColor);
+  var out = '';
+  tasks.forEach(function (x, i) {
+    var a = Math.max(toMin(x.start), now) - now, b = toMin(x.end) - now;
+    if (b <= 0 || a >= dial) return;
+    out += slice(c, r, a / dial, Math.min(b, dial) / dial, COLORS[i % COLORS.length], c > 100 ? 3 : 1);
+  });
+  return out;
+}
 function buildDial() {
-  var dial = S.dialMinutes, sub = dial <= 30 ? 2 : 1, ticks = '', labels = '';
+  var dial = S.layout === 'school' ? 60 : S.dialMinutes, sub = dial <= 30 ? 2 : 1, ticks = '', labels = '';
   for (var i = 0; i < dial * sub; i++) {
     var major = i % sub === 0, deg = (i / (dial * sub)) * 360, w = major ? 3.5 : 2, h = major ? 16 : 8, r = major ? 254 : 249;
     ticks += '<rect x="' + (300 - w / 2) + '" y="' + (300 - r - h / 2) + '" width="' + w + '" height="' + h + '" rx="1" transform="rotate(' + deg.toFixed(2) + ' 300 300)"/>';
@@ -412,25 +462,42 @@ function tick() {
   if (phase === 'run') for (var i = 0; i < tasks.length; i++) if (now >= toMin(tasks[i].start) && now < toMin(tasks[i].end)) { curIdx = i; break; }
 
   // steps strip
-  var sig = S.lang + '|' + phase + '|' + curIdx + '|' + tasks.map(function (x) { return x.start + x.end + taskShort(x) + (now >= toMin(x.end) ? 1 : 0); }).join(',');
+  var sig = S.lang + '|' + S.taskColor + '|' + phase + '|' + curIdx + '|' + tasks.map(function (x) { return x.start + x.end + taskShort(x) + (now >= toMin(x.end) ? 1 : 0); }).join(',');
   if (sig !== stepsSig) {
     stepsSig = sig;
     $('steps').innerHTML = (phase === 'run' || phase === 'before') ? tasks.map(function (x, i) {
-      var done = now >= toMin(x.end), active = i === curIdx, c = COLORS[i % COLORS.length];
+      var done = now >= toMin(x.end), active = i === curIdx, c = colorForTask(i);
       var style = done || active ? 'background:' + c + ';border-color:' + c + ';color:#fff' : '';
       var inner = done ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : String(i + 1);
       return '<li><span class="dot" style="' + style + '">' + inner + '</span><span class="lbl" style="font-weight:' + (active ? 700 : 400) + '">' + esc(taskShort(x)) + '</span></li>';
     }).join('') : '';
   }
 
-  // school mini dial
-  var showSchool = phase === 'run' || phase === 'before';
-  $('schoolBox').style.visibility = showSchool ? 'visible' : 'hidden';
-  if (showSchool) {
-    var leave = toMin(tasks[tasks.length - 1].end), totalSec = (leave - now) * 60;
-    $('totalLeft').textContent = totalSec >= 3600 ? Math.floor(totalSec / 3600) + 'h' + pad(Math.floor(totalSec % 3600 / 60)) : fmt(totalSec);
-    $('miniWedge').setAttribute('d', arc(32, 30, Math.max(0, Math.min(1, (leave - now) / 60))));
-    $('miniBox').setAttribute('aria-label', t.schoolA + ' ' + t.schoolB + ' ' + fmt(totalSec));
+  // clocks: big one in the middle, small one top-right (which is which depends on the layout setting)
+  var showMini = phase === 'run' || phase === 'before';
+  $('schoolBox').style.visibility = showMini ? 'visible' : 'hidden';
+  var schoolCenter = S.layout === 'school';
+  var leave = tasks.length ? toMin(tasks[tasks.length - 1].end) : 0, totalMin = leave - now;
+  var cur = curIdx >= 0 ? tasks[curIdx] : null;
+  var leftMin = cur ? toMin(cur.end) - now : 0, warning = !!cur && leftMin <= S.warnMinutes;
+  var tColor = cur ? (warning ? S.warnColor : colorForTask(curIdx)) : colorForTask(0);
+  var sColor = S.schoolColor === 'auto' ? '#1F2544' : S.schoolColor;
+  if (showMini) {
+    if (schoolCenter && phase === 'run' && cur) {
+      $('miniWedge').innerHTML = slice(32, 30, 0, Math.min(1, leftMin / S.dialMinutes), tColor);
+      $('totalLeft').textContent = fmt(leftMin * 60);
+      $('totalLeft').style.color = tColor;
+      $('schoolA').textContent = taskShort(cur); $('schoolB').textContent = '';
+      $('schoolIcon').style.display = 'none';
+      $('miniBox').setAttribute('aria-label', taskName(cur) + ', ' + fmt(leftMin * 60));
+    } else {
+      $('miniWedge').innerHTML = schoolSlices(32, 30, 60, now, tasks);
+      $('totalLeft').textContent = totalMin >= 60 ? Math.floor(totalMin / 60) + 'h' + pad(Math.floor(totalMin % 60)) : fmt(totalMin * 60);
+      $('totalLeft').style.color = '';
+      $('schoolA').textContent = t.schoolA; $('schoolB').textContent = t.schoolB;
+      $('schoolIcon').style.display = '';
+      $('miniBox').setAttribute('aria-label', t.schoolA + ' ' + t.schoolB + ' ' + fmt(totalMin * 60));
+    }
   }
 
   $('run').hidden = phase !== 'run';
@@ -438,28 +505,33 @@ function tick() {
   $('party').hidden = phase !== 'party';
 
   if (phase === 'run') {
-    var cur = tasks[curIdx];
-    if (cur) {
-      var leftMin = toMin(cur.end) - now, warning = leftMin <= S.warnMinutes;
-      var color = warning ? '#E8590C' : COLORS[curIdx % COLORS.length];
-      $('wedge').setAttribute('d', arc(300, 240, Math.max(0, Math.min(1, leftMin / S.dialMinutes))));
-      $('wedge').setAttribute('fill', color);
+    if (schoolCenter) {
+      $('wedge').innerHTML = schoolSlices(300, 240, 60, now, tasks);
+      $('taskLeft').textContent = fmt(totalMin * 60);
+      $('taskLeft').setAttribute('fill', sColor);
+      $('dial').setAttribute('aria-label', t.schoolA + ' ' + t.schoolB + ' ' + fmt(totalMin * 60));
+    } else if (cur) {
+      $('wedge').innerHTML = slice(300, 240, 0, Math.min(1, leftMin / S.dialMinutes), tColor);
       $('taskLeft').textContent = fmt(leftMin * 60);
-      $('taskLeft').setAttribute('fill', color);
-      $('card').style.setProperty('--c', color);
+      $('taskLeft').setAttribute('fill', tColor);
+      $('dial').setAttribute('aria-label', taskName(cur) + ', ' + fmt(leftMin * 60));
+    } else {
+      $('wedge').innerHTML = ''; $('taskLeft').textContent = '';
+    }
+    if (cur) {
+      $('card').style.setProperty('--c', tColor);
       $('card').classList.toggle('warning', warning);
       $('taskName').textContent = taskName(cur);
       $('status').textContent = warning ? t.hurry : t.left(Math.ceil(leftMin));
       var iconKey = cur.icon + '|' + S.lang;
       if ($('icons').dataset.k !== iconKey) { $('icons').innerHTML = (ICON[cur.icon] || ICON.star)(); $('icons').dataset.k = iconKey; }
-      $('dial').setAttribute('aria-label', taskName(cur) + ', ' + fmt(leftMin * 60));
     } else {
-      // gap between tasks: show the next one waiting
-      $('wedge').setAttribute('d', ''); $('taskLeft').textContent = ''; $('taskName').textContent = ''; $('status').textContent = '';
+      // gap between tasks
+      $('taskName').textContent = ''; $('status').textContent = ''; $('icons').innerHTML = ''; $('icons').dataset.k = '';
     }
   } else if (phase === 'party') {
     $('partyTitle').textContent = t.school; $('partyText').textContent = t.allDone;
-    var dl = tasks.map(function (x, i) { return '<li><span class="ck" style="background:' + COLORS[i % COLORS.length] + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>' + esc(taskShort(x)) + '</li>'; }).join('');
+    var dl = tasks.map(function (x, i) { return '<li><span class="ck" style="background:' + colorForTask(i) + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>' + esc(taskShort(x)) + '</li>'; }).join('');
     if ($('doneList').innerHTML !== dl) $('doneList').innerHTML = dl;
   } else {
     var title = '', text = '';
@@ -496,11 +568,32 @@ $('startBtn').addEventListener('click', function () {
 });
 
 // ---------- hold-to-open settings (so the kids don't change it by accident) ----------
+var toastTimer = null;
+function toast(msg) {
+  var el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2500);
+}
 function holdButton(btn) {
   var timer = null;
-  function cancel() { clearTimeout(timer); timer = null; btn.classList.remove('holding'); }
-  btn.addEventListener('pointerdown', function (e) { e.preventDefault(); btn.classList.add('holding'); timer = setTimeout(function () { cancel(); openSettings(); }, 1000); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { btn.addEventListener(ev, cancel); });
+  function begin(e) {
+    if (e.cancelable) e.preventDefault();
+    if (timer) return;
+    btn.classList.add('holding');
+    timer = setTimeout(function () { timer = null; btn.classList.remove('holding'); openSettings(); }, 1000);
+  }
+  function end(showHint) {
+    if (!timer) return;
+    clearTimeout(timer); timer = null; btn.classList.remove('holding');
+    if (showHint) toast(tx().holdHint);
+  }
+  // Touch (iPad): handled directly so Safari's own long-press gesture can't cancel the hold.
+  btn.addEventListener('touchstart', begin, { passive: false });
+  btn.addEventListener('touchend', function (e) { if (e.cancelable) e.preventDefault(); end(true); }, { passive: false });
+  btn.addEventListener('touchcancel', function () { end(false); });
+  // Mouse (computer)
+  btn.addEventListener('mousedown', begin);
+  btn.addEventListener('mouseup', function () { end(true); });
+  btn.addEventListener('mouseleave', function () { end(false); });
   btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSettings(); } });
 }
@@ -518,6 +611,8 @@ function renderSettings() {
   $('addTask').textContent = t.add;
   $('kLeave').textContent = t.leave; $('kLeaveSub').textContent = t.leaveSub; $('kWarn').textContent = t.warn;
   $('kDial').textContent = t.dial; $('kDialSub').textContent = t.dialSub; $('kChime').textContent = t.chime; $('kChimeSub').textContent = t.chimeSub; $('kDays').textContent = t.days;
+  $('kClocks').textContent = t.clocks; $('kBig').textContent = t.bigClock; $('kTaskColor').textContent = t.taskColor; $('kSchoolColor').textContent = t.schoolColor; $('kWarnColor').textContent = t.warnColor;
+  renderLayout(); ['swTask', 'swSchool', 'swWarn'].forEach(renderSwatches);
   $('sLang').setAttribute('aria-label', t.language);
   $('sLang').innerHTML = LANGS.map(function (k) { return '<option value="' + k + '"' + (k === draft.lang ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('');
   $('sWarn').innerHTML = [1, 2, 3, 5].map(function (n) { return '<option value="' + n + '"' + (n === draft.warnMinutes ? ' selected' : '') + '>' + esc(t.mins(n)) + '</option>'; }).join('');
@@ -575,6 +670,34 @@ $('sLang').addEventListener('change', function (e) { draft.lang = e.target.value
 $('sWarn').addEventListener('change', function (e) { draft.warnMinutes = Number(e.target.value); });
 $('sDial').addEventListener('change', function (e) { draft.dialMinutes = Number(e.target.value); });
 $('sChime').addEventListener('change', function (e) { draft.chime = e.target.checked; });
+function renderLayout() {
+  var t = dtx();
+  $('sLayout').innerHTML = [['task', t.optTask], ['school', t.optSchool]].map(function (o) {
+    var on = draft.layout === o[0];
+    return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-layout="' + o[0] + '" aria-pressed="' + on + '">' + esc(o[1]) + '</button>';
+  }).join('');
+}
+$('sLayout').addEventListener('click', function (e) { var b = e.target.closest('[data-layout]'); if (!b) return; draft.layout = b.dataset.layout; renderLayout(); });
+function renderSwatches(id) {
+  var el = $(id), key = el.dataset.key, cur = draft[key], t = dtx(), html = '';
+  if (el.dataset.auto) html += '<button type="button" class="chip' + (cur === 'auto' ? ' on' : '') + '" data-c="auto" aria-pressed="' + (cur === 'auto') + '"><span class="rainbow"></span>' + esc(t.auto) + '</button>';
+  SWATCHES.forEach(function (c) {
+    html += '<button type="button" class="sw' + (cur === c ? ' on' : '') + '" data-c="' + c + '" style="background:' + c + '" aria-label="' + c + '" aria-pressed="' + (cur === c) + '"></button>';
+  });
+  var custom = cur !== 'auto' && SWATCHES.indexOf(cur) < 0;
+  html += '<input type="color" class="swcustom' + (custom ? ' on' : '') + '" aria-label="' + esc(t.custom) + '" title="' + esc(t.custom) + '" value="' + (cur === 'auto' ? '#2F6FE0' : cur) + '">';
+  el.innerHTML = html;
+}
+['swTask', 'swSchool', 'swWarn'].forEach(function (id) {
+  var el = $(id);
+  el.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; draft[el.dataset.key] = b.dataset.c; renderSwatches(id); });
+  el.addEventListener('input', function (e) {
+    if (e.target.type !== 'color') return;
+    draft[el.dataset.key] = e.target.value;
+    el.querySelectorAll('.on').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+    e.target.classList.add('on');
+  });
+});
 $('sDays').addEventListener('click', function (e) {
   var b = e.target.closest('.chip'); if (!b) return;
   var d = Number(b.dataset.day), k = draft.days.indexOf(d);

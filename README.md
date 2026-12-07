@@ -16,13 +16,19 @@ A big coloured ring shows how much time is left for the current task (stand up, 
 |---|---|
 | ![Settings](docs/screenshots/settings.png) | ![Greek](docs/screenshots/greek.png) |
 
+| Time to school in the middle | Clock settings |
+|---|---|
+| ![School clock in the middle](docs/screenshots/school-center.png) | ![Clock settings](docs/screenshots/settings-clocks.png) |
+
 ---
 
 ## Features
 
 - **Ring timer like a kitchen timer.** The colour fills clockwise from 0 and shrinks back as time runs out, with the remaining time (`12:58`) in the middle and minute numbers around the outside.
 - **Same scale for every task.** By default one full circle is 20 minutes, so a 10-minute task starts as half a circle. You can choose 15, 20, 30 or 60 minutes.
-- **"School in" mini ring** in the top-right corner, on a 60-minute scale.
+- **"School in" ring** in the top-right corner, on a 60-minute scale.
+- **Choose the big clock.** The middle can show the current task (with "School in" top-right) or the time left until school, on a 60-minute dial; the current task then moves to the top-right.
+- **Clock colours.** Pick colours for the task clock, the school clock and the warning. "Each task its own colour" turns the school clock into coloured slices, one per remaining task.
 - **Task strip** across the top, with ticks for finished tasks.
 - **Orange warning** in the last 1, 2, 3 or 5 minutes, with "Almost done — hurry up!".
 - **Chime** when each task starts, and a short tune at departure time.
@@ -149,7 +155,7 @@ Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap
 
 ## Changing the settings
 
-**Press and hold** the settings button (top-left) for **1 second**. A quick tap does nothing.
+**Press and hold** the settings button (top-left) for **1 second**. A quick tap just shows a reminder to hold it.
 
 | Setting | What it does |
 |---|---|
@@ -159,6 +165,10 @@ Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap
 | Turn orange before the end | 1, 2, 3 or 5 minutes. |
 | Clock size | Minutes in one full circle: 15, 20, 30 or 60. |
 | Chime | Sound when a new task starts. |
+| Big clock in the middle | **Current task** (default; "School in" sits top-right), or **Time to school** (60-minute dial in the middle; the current task's clock sits top-right). |
+| Task clock colour | **Each task its own colour** (default), one of 9 colours, or any colour from the picker. |
+| School clock colour | One colour (default dark blue), or **Each task its own colour**, which shows the rest of the morning as coloured slices. |
+| Warning colour | Colour used for the last minutes of a task (default orange). |
 | School days | The days the timer runs. Default is Monday to Friday. |
 
 **Save** writes everything to the NAS. You can also open `http://<NAS-IP>:8700` on a phone and change the settings there; the iPad picks the changes up within 5 minutes.
@@ -176,6 +186,10 @@ Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap
   "chime": true,
   "dialMinutes": 20,
   "days": [1, 2, 3, 4, 5],
+  "layout": "task",
+  "taskColor": "auto",
+  "schoolColor": "#1F2544",
+  "warnColor": "#E8590C",
   "tasks": [
     { "key": 0, "name": null, "icon": "sun",   "start": "06:50", "end": "07:10" },
     { "key": 1, "name": null, "icon": "teeth", "start": "07:10", "end": "07:25" },
@@ -188,6 +202,8 @@ Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap
 - `days` uses 0 = Sunday … 6 = Saturday.
 - `key` points to a built-in task name, which is translated into the chosen language. A `name` set to text replaces it.
 - `icon` is one of `sun`, `teeth`, `eat`, `shoe`, `bag`, `star`.
+- `layout` is `task` or `school` (which clock is big in the middle).
+- `taskColor` and `schoolColor` are `auto` or a colour like `#2F6FE0`. `warnColor` is a colour.
 
 | Method | Path | Purpose |
 |---|---|---|
