@@ -104,9 +104,10 @@ Requirements: Synology DSM 7 with Container Manager and Portainer. The app uses 
 6. **Repository reference:** `refs/heads/main`
 7. **Compose path:** `docker-compose.yml`
 8. Leave **Authentication** off, because the repo is public.
-9. Click **Deploy the stack**. The first build takes about a minute, because it downloads the small Python image.
+9. Optional, for automatic updates: turn on **GitOps updates**, choose **Mechanism: Polling** and set **Fetch interval** to `5m`.
+10. Click **Deploy the stack**. The first build takes about a minute, because it downloads the small Python image.
 
-**Updating later:** go to **Stacks → timekeeper → Pull and redeploy**, and tick re-pull/rebuild if Portainer offers it. Your settings are kept.
+**Updating later:** with GitOps updates on, Portainer checks GitHub every 5 minutes and rebuilds by itself when something changed. Without it, go to **Stacks → timekeeper → Pull and redeploy**. Either way, your settings are kept.
 
 ### Option B — Copy the files by hand (File Station)
 
