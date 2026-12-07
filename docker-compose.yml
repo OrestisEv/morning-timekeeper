@@ -5,6 +5,7 @@ services:
   timekeeper:
     build: .
     image: morning-timekeeper:latest
+    pull_policy: build   # rebuild from the repo on every (re)deploy, so updates always show up
     container_name: timekeeper
     ports:
       - "8700:8700"
