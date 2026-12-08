@@ -74,7 +74,7 @@ button,input,select{font-family:inherit;color:inherit}
 .trow.bad .field[type=time]{border-color:var(--warn);background:#FFF4EC}
 .num{width:42px;height:42px;border-radius:50%;color:#fff;font-size:21px;font-weight:600;display:flex;align-items:center;justify-content:center}
 .xbtn{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
-#addTask{margin-top:10px;height:52px;padding:0 24px;border-radius:16px;border:2px dashed #B7C2DE;background:#F7F9FF;color:var(--blue);font-size:20px;font-weight:600;cursor:pointer}
+#addTask,#addKid{margin-top:10px;height:52px;padding:0 24px;border-radius:16px;border:2px dashed #B7C2DE;background:#F7F9FF;color:var(--blue);font-size:20px;font-weight:600;cursor:pointer}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .sgrid .panel{display:flex;flex-direction:column;gap:8px}
 .sgrid .k{font-size:16px;color:var(--muted)}
@@ -96,6 +96,38 @@ button,input,select{font-family:inherit;color:inherit}
 .chip .rainbow{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-3px;background:conic-gradient(#2F6FE0 0 25%,#7C4DDB 0 50%,#0E8F63 0 75%,#D6337F 0)}
 .swcustom{width:56px;height:44px;border:2px solid var(--line);border-radius:12px;padding:2px;background:#fff;cursor:pointer}
 .swcustom.on{border-color:var(--ink);border-width:4px}
+#partyStarsBtn{position:absolute;top:max(20px,env(safe-area-inset-top));left:calc(max(28px,env(safe-area-inset-left)) + 70px)}
+.kidstars{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:10px}
+.kidstar{display:flex;align-items:center;gap:16px;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:28px;padding:12px 24px 12px 12px;cursor:pointer;touch-action:none;-webkit-touch-callout:none;position:relative;overflow:hidden;font-size:28px;font-weight:700}
+.kidstar .fill{position:absolute;inset:auto 0 0 0;height:0;background:#FFF3C4}
+.kidstar.holding .fill{height:100%;transition:height 1s linear}
+.kidstar>*{position:relative}
+.kidstar svg{width:64px;height:64px}
+.kidstar.on{border-color:#F5B301}
+.avatar{width:48px;height:48px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex:0 0 auto}
+#stats{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;gap:12px;padding:max(24px,env(safe-area-inset-top)) max(32px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(32px,env(safe-area-inset-left));overflow-y:auto}
+#stats .btn{touch-action:none}
+.stmonth{font-size:22px;min-width:170px;text-align:center;text-transform:capitalize}
+#stHint{font-size:18px;color:#B7791F;min-height:22px}
+.stkids{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:16px}
+.stkid{background:#fff;border:2px solid var(--line);border-radius:28px;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.stname{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:700}
+.ststats{display:flex;flex-wrap:wrap;gap:8px}
+.ststat{background:var(--bg);border-radius:14px;padding:8px 14px;font-size:15px;color:var(--muted)}
+.ststat b{display:block;font-size:24px;color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .wd{font-size:14px;color:var(--muted);text-align:center;text-transform:capitalize}
+.day{aspect-ratio:1/1;border-radius:12px;border:2px solid #EEF2FB;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:0;position:relative;font-family:inherit}
+.day.off{background:#F4F6FB;border-color:transparent;color:#9AA3BF}
+.day.today{border-color:var(--ink)}
+.day svg{width:62%;height:62%}
+.day .n{position:absolute;top:2px;left:6px;font-size:12px}
+.day .miss{width:12px;height:3px;border-radius:2px;background:#C9D2EE}
+#stats.editing .day:not(.future){cursor:pointer;border-color:#F5B301}
+#stats.editing .day.future{opacity:.4}
+.kidrows{display:flex;flex-direction:column;gap:10px}
+#addKid{align-self:flex-start}
+.kidrow{display:grid;grid-template-columns:48px minmax(0,1fr) 52px;gap:12px;align-items:center;max-width:520px}
 @media (orientation:portrait){
   #run{flex-direction:column;gap:3vh}
   #dial{width:min(88vw,56vh)}
@@ -116,6 +148,7 @@ button,input,select{font-family:inherit;color:inherit}
         <span class="fill"></span>
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
       </button>
+      <button class="iconbtn" id="starsBtn" type="button" aria-label="Stars" hidden><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#F5B301" stroke="#B7791F" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
       <div>
         <div id="clock">--:--</div>
         <div id="chimeLbl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span id="chimeTxt"></span></div>
@@ -153,20 +186,38 @@ button,input,select{font-family:inherit;color:inherit}
   <main id="idle" class="center" hidden>
     <h1 id="idleTitle"></h1>
     <p id="idleText"></p>
+    <div id="idleStars" class="kidstars" hidden></div>
   </main>
 </div>
 
 <div id="party" class="center" hidden>
   <button class="iconbtn" id="partyGear" type="button" aria-label="Settings"><span class="fill"></span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
   <div id="confetti" aria-hidden="true"></div>
-  <svg width="200" height="200" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 30L32 14l26 16"/><path d="M12 27v29h40V27"/><path d="M27 56V44h10v12"/><circle cx="32" cy="32" r="5"/><path d="M32 14V4h10l-3 3 3 3H32"/><path d="M4 56h56"/></svg>
+  <button class="iconbtn" id="partyStarsBtn" type="button" aria-label="Stars" hidden><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#F5B301" stroke="#B7791F" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+  <svg width="150" height="150" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 30L32 14l26 16"/><path d="M12 27v29h40V27"/><path d="M27 56V44h10v12"/><circle cx="32" cy="32" r="5"/><path d="M32 14V4h10l-3 3 3 3H32"/><path d="M4 56h56"/></svg>
   <h1 id="partyTitle"></h1>
   <p id="partyText"></p>
   <ul id="doneList"></ul>
+  <div id="partyStars" class="kidstars" hidden></div>
 </div>
 
 <div id="start">
   <button id="startBtn" type="button"><span id="startTxt">Tap to start</span><small id="startSub"></small></button>
+</div>
+
+<div id="stats" hidden>
+  <div class="shead">
+    <h1 id="stTitle"></h1>
+    <div class="sactions">
+      <button class="btn" id="stPrev" type="button" aria-label="Previous month">&lsaquo;</button>
+      <b id="stMonth" class="stmonth"></b>
+      <button class="btn" id="stNext" type="button" aria-label="Next month">&rsaquo;</button>
+      <button class="btn" id="stEdit" type="button"></button>
+      <button class="btn primary" id="stClose" type="button"></button>
+    </div>
+  </div>
+  <div id="stHint" role="status"></div>
+  <div id="stKids" class="stkids"></div>
 </div>
 
 <div id="settings" hidden>
@@ -190,6 +241,11 @@ button,input,select{font-family:inherit;color:inherit}
     <label class="panel"><span class="k" id="kDial"></span><select id="sDial" class="field"></select><span class="k" id="kDialSub" style="font-size:14px"></span></label>
     <label class="panel toggle"><span><b id="kChime" style="font-size:22px"></b><br><span class="k" id="kChimeSub"></span></span><input type="checkbox" id="sChime"></label>
     <div class="panel" style="grid-column:1/-1"><span class="k" id="kDays"></span><div class="chips" id="sDays"></div></div>
+    <div class="panel" style="grid-column:1/-1;gap:12px">
+      <b id="kKids" style="font-size:22px"></b>
+      <div id="kidRows" class="kidrows"></div>
+      <button id="addKid" type="button"></button>
+    </div>
     <div class="panel" style="grid-column:1/-1;gap:16px">
       <b id="kClocks" style="font-size:22px"></b>
       <div class="crow"><span class="k" id="kBig"></span><div class="chips" id="sLayout"></div></div>
@@ -217,7 +273,7 @@ var T = {
     title: 'Edit morning', save: 'Save', cancel: 'Cancel', task: 'Task', picture: 'Picture', starts: 'Starts', ends: 'Ends', add: '+ Add task',
     leave: 'Leave for school', leaveSub: 'End of the last task', warn: 'Turn orange before the end', chime: 'Chime', chimeSub: 'When a new task starts', language: 'Language',
     pics: ['Sunrise', 'Tooth + T-shirt', 'Breakfast bowl', 'Shoe + Jacket', 'Backpack', 'Star'], newTask: 'New task', dial: 'Clock size', dialSub: 'Minutes in one full circle',
-    days: 'School days', saveErr: 'Could not save. Is the NAS on?', badTimes: 'Each task must end after it starts.', clocks: 'Clocks', bigClock: 'Big clock in the middle', optTask: 'Current task', optSchool: 'Time to school', taskColor: 'Task clock colour', schoolColor: 'School clock colour', warnColor: 'Warning colour', auto: 'Each task its own colour', custom: 'Other colour', holdHint: 'Hold for 1 second to open settings' },
+    days: 'School days', saveErr: 'Could not save. Is the NAS on?', badTimes: 'Each task must end after it starts.', clocks: 'Clocks', bigClock: 'Big clock in the middle', optTask: 'Current task', optSchool: 'Time to school', taskColor: 'Task clock colour', schoolColor: 'School clock colour', warnColor: 'Warning colour', auto: 'Each task its own colour', custom: 'Other colour', holdHint: 'Hold for 1 second to open settings', stars: 'Stars', holdStar: 'Hold for 1 second to give or remove a star', holdEdit: 'Hold for 1 second to edit the stars', week: 'This week', month: 'This month', total: 'All stars', inARow: 'In a row', edit: 'Edit stars', done: 'Done', editHint: 'Tap a day to give or remove a star', kids: 'Children', addKid: '+ Add child', kidName: 'Name', noKids: 'Add your children in settings to give stars', close: 'Close' },
   fr: { label: 'Français', names: ['Se lever', "Se brosser les dents + S'habiller", 'Manger', 'Chaussures + Veste'], shorts: ['Se lever', 'Dents + Habits', 'Manger', 'Chaussures'],
     left: function (n) { return n + (n === 1 ? ' minute restante' : ' minutes restantes'); }, mins: function (n) { return n + (n === 1 ? ' minute' : ' minutes'); },
     hurry: 'Presque fini — dépêche-toi !', schoolA: 'École', schoolB: 'dans', chimeOn: 'Son activé', chimeOff: 'Son coupé', hello: 'Bonjour !', startAt: 'On commence à',
@@ -226,7 +282,7 @@ var T = {
     title: 'Modifier le matin', save: 'Enregistrer', cancel: 'Annuler', task: 'Tâche', picture: 'Image', starts: 'Début', ends: 'Fin', add: '+ Ajouter une tâche',
     leave: "Départ pour l'école", leaveSub: 'Fin de la dernière tâche', warn: 'Passer en orange avant la fin', chime: 'Son', chimeSub: 'Quand une nouvelle tâche commence', language: 'Langue',
     pics: ['Lever du soleil', 'Dent + T-shirt', 'Bol du petit-déjeuner', 'Chaussure + Veste', 'Cartable', 'Étoile'], newTask: 'Nouvelle tâche', dial: "Taille de l'horloge", dialSub: 'Minutes pour un tour complet',
-    days: "Jours d'école", saveErr: "Impossible d'enregistrer. Le NAS est-il allumé ?", badTimes: 'Chaque tâche doit finir après son début.', clocks: 'Horloges', bigClock: 'Grande horloge au centre', optTask: 'Tâche en cours', optSchool: "Temps avant l'école", taskColor: "Couleur de l'horloge des tâches", schoolColor: "Couleur de l'horloge de l'école", warnColor: "Couleur d'alerte", auto: 'Une couleur par tâche', custom: 'Autre couleur', holdHint: 'Maintiens 1 seconde pour ouvrir les réglages' },
+    days: "Jours d'école", saveErr: "Impossible d'enregistrer. Le NAS est-il allumé ?", badTimes: 'Chaque tâche doit finir après son début.', clocks: 'Horloges', bigClock: 'Grande horloge au centre', optTask: 'Tâche en cours', optSchool: "Temps avant l'école", taskColor: "Couleur de l'horloge des tâches", schoolColor: "Couleur de l'horloge de l'école", warnColor: "Couleur d'alerte", auto: 'Une couleur par tâche', custom: 'Autre couleur', holdHint: 'Maintiens 1 seconde pour ouvrir les réglages', stars: 'Étoiles', holdStar: 'Maintiens 1 seconde pour donner ou retirer une étoile', holdEdit: 'Maintiens 1 seconde pour modifier les étoiles', week: 'Cette semaine', month: 'Ce mois-ci', total: 'Toutes les étoiles', inARow: 'De suite', edit: 'Modifier les étoiles', done: 'Terminé', editHint: 'Touche un jour pour donner ou retirer une étoile', kids: 'Enfants', addKid: '+ Ajouter un enfant', kidName: 'Prénom', noKids: 'Ajoute tes enfants dans les réglages pour donner des étoiles', close: 'Fermer' },
   de: { label: 'Deutsch', names: ['Aufstehen', 'Zähne putzen + Anziehen', 'Essen', 'Schuhe + Jacke'], shorts: ['Aufstehen', 'Zähne + Anziehen', 'Essen', 'Schuhe + Los'],
     left: function (n) { return 'noch ' + n + (n === 1 ? ' Minute' : ' Minuten'); }, mins: function (n) { return n + (n === 1 ? ' Minute' : ' Minuten'); },
     hurry: 'Fast fertig — beeil dich!', schoolA: 'Schule', schoolB: 'in', chimeOn: 'Ton an', chimeOff: 'Ton aus', hello: 'Guten Morgen!', startAt: 'Wir starten um',
@@ -235,7 +291,7 @@ var T = {
     title: 'Morgen bearbeiten', save: 'Speichern', cancel: 'Abbrechen', task: 'Aufgabe', picture: 'Bild', starts: 'Beginn', ends: 'Ende', add: '+ Aufgabe hinzufügen',
     leave: 'Los zur Schule', leaveSub: 'Ende der letzten Aufgabe', warn: 'Vor dem Ende orange werden', chime: 'Ton', chimeSub: 'Wenn eine neue Aufgabe beginnt', language: 'Sprache',
     pics: ['Sonnenaufgang', 'Zahn + T-Shirt', 'Frühstücksschüssel', 'Schuh + Jacke', 'Schulranzen', 'Stern'], newTask: 'Neue Aufgabe', dial: 'Uhrgröße', dialSub: 'Minuten für eine ganze Runde',
-    days: 'Schultage', saveErr: 'Speichern fehlgeschlagen. Ist das NAS an?', badTimes: 'Jede Aufgabe muss nach ihrem Beginn enden.', clocks: 'Uhren', bigClock: 'Große Uhr in der Mitte', optTask: 'Aktuelle Aufgabe', optSchool: 'Zeit bis zur Schule', taskColor: 'Farbe der Aufgabenuhr', schoolColor: 'Farbe der Schuluhr', warnColor: 'Warnfarbe', auto: 'Jede Aufgabe in eigener Farbe', custom: 'Andere Farbe', holdHint: '1 Sekunde gedrückt halten, um die Einstellungen zu öffnen' },
+    days: 'Schultage', saveErr: 'Speichern fehlgeschlagen. Ist das NAS an?', badTimes: 'Jede Aufgabe muss nach ihrem Beginn enden.', clocks: 'Uhren', bigClock: 'Große Uhr in der Mitte', optTask: 'Aktuelle Aufgabe', optSchool: 'Zeit bis zur Schule', taskColor: 'Farbe der Aufgabenuhr', schoolColor: 'Farbe der Schuluhr', warnColor: 'Warnfarbe', auto: 'Jede Aufgabe in eigener Farbe', custom: 'Andere Farbe', holdHint: '1 Sekunde gedrückt halten, um die Einstellungen zu öffnen', stars: 'Sterne', holdStar: '1 Sekunde gedrückt halten, um einen Stern zu geben oder wegzunehmen', holdEdit: '1 Sekunde gedrückt halten, um die Sterne zu bearbeiten', week: 'Diese Woche', month: 'Diesen Monat', total: 'Alle Sterne', inARow: 'In Folge', edit: 'Sterne bearbeiten', done: 'Fertig', editHint: 'Tippe auf einen Tag, um einen Stern zu geben oder wegzunehmen', kids: 'Kinder', addKid: '+ Kind hinzufügen', kidName: 'Name', noKids: 'Füge deine Kinder in den Einstellungen hinzu, um Sterne zu geben', close: 'Schließen' },
   it: { label: 'Italiano', names: ['Alzarsi', 'Lavarsi i denti + Vestirsi', 'Mangiare', 'Scarpe + Giacca'], shorts: ['Alzarsi', 'Denti + Vestiti', 'Mangiare', 'Scarpe + Via'],
     left: function (n) { return n === 1 ? 'manca 1 minuto' : 'mancano ' + n + ' minuti'; }, mins: function (n) { return n + (n === 1 ? ' minuto' : ' minuti'); },
     hurry: 'Quasi finito — sbrigati!', schoolA: 'Scuola', schoolB: 'tra', chimeOn: 'Suono attivo', chimeOff: 'Suono spento', hello: 'Buongiorno!', startAt: 'Si comincia alle',
@@ -244,7 +300,7 @@ var T = {
     title: 'Modifica la mattina', save: 'Salva', cancel: 'Annulla', task: 'Attività', picture: 'Immagine', starts: 'Inizio', ends: 'Fine', add: '+ Aggiungi attività',
     leave: 'Partenza per la scuola', leaveSub: "Fine dell'ultima attività", warn: 'Arancione prima della fine', chime: 'Suono', chimeSub: 'Quando inizia una nuova attività', language: 'Lingua',
     pics: ['Alba', 'Dente + Maglietta', 'Ciotola della colazione', 'Scarpa + Giacca', 'Zaino', 'Stella'], newTask: 'Nuova attività', dial: "Dimensione dell'orologio", dialSub: 'Minuti per un giro completo',
-    days: 'Giorni di scuola', saveErr: 'Salvataggio non riuscito. Il NAS è acceso?', badTimes: 'Ogni attività deve finire dopo il suo inizio.', clocks: 'Orologi', bigClock: 'Orologio grande al centro', optTask: 'Attività in corso', optSchool: 'Tempo per la scuola', taskColor: "Colore dell'orologio attività", schoolColor: "Colore dell'orologio scuola", warnColor: "Colore d'avviso", auto: 'Un colore per attività', custom: 'Altro colore', holdHint: 'Tieni premuto 1 secondo per aprire le impostazioni' },
+    days: 'Giorni di scuola', saveErr: 'Salvataggio non riuscito. Il NAS è acceso?', badTimes: 'Ogni attività deve finire dopo il suo inizio.', clocks: 'Orologi', bigClock: 'Orologio grande al centro', optTask: 'Attività in corso', optSchool: 'Tempo per la scuola', taskColor: "Colore dell'orologio attività", schoolColor: "Colore dell'orologio scuola", warnColor: "Colore d'avviso", auto: 'Un colore per attività', custom: 'Altro colore', holdHint: 'Tieni premuto 1 secondo per aprire le impostazioni', stars: 'Stelle', holdStar: 'Tieni premuto 1 secondo per dare o togliere una stella', holdEdit: 'Tieni premuto 1 secondo per modificare le stelle', week: 'Questa settimana', month: 'Questo mese', total: 'Tutte le stelle', inARow: 'Di fila', edit: 'Modifica stelle', done: 'Fatto', editHint: 'Tocca un giorno per dare o togliere una stella', kids: 'Bambini', addKid: '+ Aggiungi bambino', kidName: 'Nome', noKids: 'Aggiungi i tuoi bambini nelle impostazioni per dare le stelle', close: 'Chiudi' },
   pl: { label: 'Polski', names: ['Wstawanie', 'Mycie zębów + Ubieranie', 'Jedzenie', 'Buty + Kurtka'], shorts: ['Wstawanie', 'Zęby + Ubranie', 'Jedzenie', 'Buty + Wyjście'],
     left: function (n) { if (n === 1) return 'została 1 minuta'; var w = plPlural(n); return (w === 'minuty' ? 'zostały ' : 'zostało ') + n + ' ' + w; },
     mins: function (n) { return n + ' ' + (n === 1 ? 'minuta' : plPlural(n)); },
@@ -254,7 +310,7 @@ var T = {
     title: 'Edytuj poranek', save: 'Zapisz', cancel: 'Anuluj', task: 'Zadanie', picture: 'Obrazek', starts: 'Początek', ends: 'Koniec', add: '+ Dodaj zadanie',
     leave: 'Wyjście do szkoły', leaveSub: 'Koniec ostatniego zadania', warn: 'Pomarańczowy przed końcem', chime: 'Dźwięk', chimeSub: 'Gdy zaczyna się nowe zadanie', language: 'Język',
     pics: ['Wschód słońca', 'Ząb + Koszulka', 'Miska śniadania', 'But + Kurtka', 'Plecak', 'Gwiazdka'], newTask: 'Nowe zadanie', dial: 'Rozmiar zegara', dialSub: 'Minuty na pełne koło',
-    days: 'Dni szkolne', saveErr: 'Nie udało się zapisać. Czy NAS jest włączony?', badTimes: 'Każde zadanie musi kończyć się po swoim początku.', clocks: 'Zegary', bigClock: 'Duży zegar na środku', optTask: 'Bieżące zadanie', optSchool: 'Czas do szkoły', taskColor: 'Kolor zegara zadań', schoolColor: 'Kolor zegara szkoły', warnColor: 'Kolor ostrzeżenia', auto: 'Każde zadanie ma swój kolor', custom: 'Inny kolor', holdHint: 'Przytrzymaj 1 sekundę, aby otworzyć ustawienia' },
+    days: 'Dni szkolne', saveErr: 'Nie udało się zapisać. Czy NAS jest włączony?', badTimes: 'Każde zadanie musi kończyć się po swoim początku.', clocks: 'Zegary', bigClock: 'Duży zegar na środku', optTask: 'Bieżące zadanie', optSchool: 'Czas do szkoły', taskColor: 'Kolor zegara zadań', schoolColor: 'Kolor zegara szkoły', warnColor: 'Kolor ostrzeżenia', auto: 'Każde zadanie ma swój kolor', custom: 'Inny kolor', holdHint: 'Przytrzymaj 1 sekundę, aby otworzyć ustawienia', stars: 'Gwiazdki', holdStar: 'Przytrzymaj 1 sekundę, aby dać lub zabrać gwiazdkę', holdEdit: 'Przytrzymaj 1 sekundę, aby edytować gwiazdki', week: 'Ten tydzień', month: 'Ten miesiąc', total: 'Wszystkie gwiazdki', inARow: 'Z rzędu', edit: 'Edytuj gwiazdki', done: 'Gotowe', editHint: 'Dotknij dnia, aby dać lub zabrać gwiazdkę', kids: 'Dzieci', addKid: '+ Dodaj dziecko', kidName: 'Imię', noKids: 'Dodaj dzieci w ustawieniach, aby dawać gwiazdki', close: 'Zamknij' },
   el: { label: 'Ελληνικά', names: ['Ξύπνημα', 'Βούρτσισμα δοντιών + Ντύσιμο', 'Φαγητό', 'Παπούτσια + Μπουφάν'], shorts: ['Ξύπνημα', 'Δόντια + Ντύσιμο', 'Φαγητό', 'Παπούτσια'],
     left: function (n) { return n === 1 ? 'απομένει 1 λεπτό' : 'απομένουν ' + n + ' λεπτά'; }, mins: function (n) { return n + (n === 1 ? ' λεπτό' : ' λεπτά'); },
     hurry: 'Σχεδόν τέλος — βιάσου!', schoolA: 'Σχολείο', schoolB: 'σε', chimeOn: 'Ήχος ανοιχτός', chimeOff: 'Ήχος κλειστός', hello: 'Καλημέρα!', startAt: 'Ξεκινάμε στις',
@@ -263,7 +319,7 @@ var T = {
     title: 'Επεξεργασία πρωινού', save: 'Αποθήκευση', cancel: 'Ακύρωση', task: 'Εργασία', picture: 'Εικόνα', starts: 'Αρχή', ends: 'Τέλος', add: '+ Προσθήκη εργασίας',
     leave: 'Φεύγουμε για σχολείο', leaveSub: 'Τέλος της τελευταίας εργασίας', warn: 'Πορτοκαλί πριν το τέλος', chime: 'Ήχος', chimeSub: 'Όταν ξεκινά νέα εργασία', language: 'Γλώσσα',
     pics: ['Ανατολή', 'Δόντι + Μπλουζάκι', 'Μπολ πρωινού', 'Παπούτσι + Μπουφάν', 'Σχολική τσάντα', 'Αστέρι'], newTask: 'Νέα εργασία', dial: 'Μέγεθος ρολογιού', dialSub: 'Λεπτά για έναν πλήρη κύκλο',
-    days: 'Μέρες σχολείου', saveErr: 'Δεν αποθηκεύτηκε. Είναι ανοιχτό το NAS;', badTimes: 'Κάθε εργασία πρέπει να τελειώνει μετά την αρχή της.', clocks: 'Ρολόγια', bigClock: 'Μεγάλο ρολόι στη μέση', optTask: 'Τρέχουσα εργασία', optSchool: 'Χρόνος για σχολείο', taskColor: 'Χρώμα ρολογιού εργασιών', schoolColor: 'Χρώμα ρολογιού σχολείου', warnColor: 'Χρώμα προειδοποίησης', auto: 'Κάθε εργασία με το δικό της χρώμα', custom: 'Άλλο χρώμα', holdHint: 'Κράτα πατημένο 1 δευτερόλεπτο για τις ρυθμίσεις' },
+    days: 'Μέρες σχολείου', saveErr: 'Δεν αποθηκεύτηκε. Είναι ανοιχτό το NAS;', badTimes: 'Κάθε εργασία πρέπει να τελειώνει μετά την αρχή της.', clocks: 'Ρολόγια', bigClock: 'Μεγάλο ρολόι στη μέση', optTask: 'Τρέχουσα εργασία', optSchool: 'Χρόνος για σχολείο', taskColor: 'Χρώμα ρολογιού εργασιών', schoolColor: 'Χρώμα ρολογιού σχολείου', warnColor: 'Χρώμα προειδοποίησης', auto: 'Κάθε εργασία με το δικό της χρώμα', custom: 'Άλλο χρώμα', holdHint: 'Κράτα πατημένο 1 δευτερόλεπτο για τις ρυθμίσεις', stars: 'Αστέρια', holdStar: 'Κράτα πατημένο 1 δευτερόλεπτο για να δώσεις ή να πάρεις πίσω ένα αστέρι', holdEdit: 'Κράτα πατημένο 1 δευτερόλεπτο για επεξεργασία των αστεριών', week: 'Αυτή την εβδομάδα', month: 'Αυτόν τον μήνα', total: 'Όλα τα αστέρια', inARow: 'Στη σειρά', edit: 'Επεξεργασία αστεριών', done: 'Τέλος', editHint: 'Πάτησε μια μέρα για να δώσεις ή να πάρεις πίσω ένα αστέρι', kids: 'Παιδιά', addKid: '+ Προσθήκη παιδιού', kidName: 'Όνομα', noKids: 'Πρόσθεσε τα παιδιά σου στις ρυθμίσεις για να δίνεις αστέρια', close: 'Κλείσιμο' },
   es: { label: 'Español', names: ['Levantarse', 'Lavarse los dientes + Vestirse', 'Comer', 'Zapatos + Chaqueta'], shorts: ['Levantarse', 'Dientes + Ropa', 'Comer', 'Zapatos + ¡Ya!'],
     left: function (n) { return n === 1 ? 'queda 1 minuto' : 'quedan ' + n + ' minutos'; }, mins: function (n) { return n + (n === 1 ? ' minuto' : ' minutos'); },
     hurry: 'Casi listo — ¡date prisa!', schoolA: 'Cole', schoolB: 'en', chimeOn: 'Sonido activado', chimeOff: 'Sonido desactivado', hello: '¡Buenos días!', startAt: 'Empezamos a las',
@@ -272,7 +328,7 @@ var T = {
     title: 'Editar la mañana', save: 'Guardar', cancel: 'Cancelar', task: 'Tarea', picture: 'Imagen', starts: 'Inicio', ends: 'Fin', add: '+ Añadir tarea',
     leave: 'Salida al cole', leaveSub: 'Fin de la última tarea', warn: 'Naranja antes del final', chime: 'Sonido', chimeSub: 'Cuando empieza una nueva tarea', language: 'Idioma',
     pics: ['Amanecer', 'Diente + Camiseta', 'Tazón de desayuno', 'Zapato + Chaqueta', 'Mochila', 'Estrella'], newTask: 'Nueva tarea', dial: 'Tamaño del reloj', dialSub: 'Minutos en una vuelta completa',
-    days: 'Días de cole', saveErr: 'No se pudo guardar. ¿Está encendido el NAS?', badTimes: 'Cada tarea debe terminar después de empezar.', clocks: 'Relojes', bigClock: 'Reloj grande en el centro', optTask: 'Tarea actual', optSchool: 'Tiempo para el cole', taskColor: 'Color del reloj de tareas', schoolColor: 'Color del reloj del cole', warnColor: 'Color de aviso', auto: 'Cada tarea con su color', custom: 'Otro color', holdHint: 'Mantén pulsado 1 segundo para abrir los ajustes' }
+    days: 'Días de cole', saveErr: 'No se pudo guardar. ¿Está encendido el NAS?', badTimes: 'Cada tarea debe terminar después de empezar.', clocks: 'Relojes', bigClock: 'Reloj grande en el centro', optTask: 'Tarea actual', optSchool: 'Tiempo para el cole', taskColor: 'Color del reloj de tareas', schoolColor: 'Color del reloj del cole', warnColor: 'Color de aviso', auto: 'Cada tarea con su color', custom: 'Otro color', holdHint: 'Mantén pulsado 1 segundo para abrir los ajustes', stars: 'Estrellas', holdStar: 'Mantén pulsado 1 segundo para dar o quitar una estrella', holdEdit: 'Mantén pulsado 1 segundo para editar las estrellas', week: 'Esta semana', month: 'Este mes', total: 'Todas las estrellas', inARow: 'Seguidos', edit: 'Editar estrellas', done: 'Listo', editHint: 'Toca un día para dar o quitar una estrella', kids: 'Niños', addKid: '+ Añadir niño', kidName: 'Nombre', noKids: 'Añade a tus hijos en los ajustes para dar estrellas', close: 'Cerrar' }
 };
 var LANGS = ['en', 'fr', 'de', 'it', 'pl', 'el', 'es'];
 var PICS = ['sun', 'teeth', 'eat', 'shoe', 'bag', 'star'];
@@ -295,7 +351,7 @@ var ICON = {
 // ---------- settings ----------
 var DEFAULTS = {
   lang: 'en', warnMinutes: 2, chime: true, dialMinutes: 20, days: [1, 2, 3, 4, 5],
-  layout: 'task', taskColor: 'auto', schoolColor: '#1F2544', warnColor: '#E8590C',
+  layout: 'task', taskColor: 'auto', schoolColor: '#1F2544', warnColor: '#E8590C', kids: [],
   tasks: [
     { key: 0, name: null, icon: 'sun', start: '06:50', end: '07:10' },
     { key: 1, name: null, icon: 'teeth', start: '07:10', end: '07:25' },
@@ -313,6 +369,8 @@ function merge(raw) {
   if (typeof raw.chime === 'boolean') s.chime = raw.chime;
   if ([15, 20, 30, 60].indexOf(Number(raw.dialMinutes)) >= 0) s.dialMinutes = Number(raw.dialMinutes);
   if (raw.layout === 'task' || raw.layout === 'school') s.layout = raw.layout;
+  if (Array.isArray(raw.kids)) s.kids = raw.kids.filter(function (k) { return k && /^[a-z0-9]{1,12}$/.test(k.id) && typeof k.name === 'string' && k.name.trim(); })
+    .map(function (k) { return { id: k.id, name: k.name.trim().slice(0, 30) }; });
   var hex = /^#[0-9a-fA-F]{6}$/;
   if (raw.taskColor === 'auto' || hex.test(raw.taskColor)) s.taskColor = raw.taskColor;
   if (raw.schoolColor === 'auto' || hex.test(raw.schoolColor)) s.schoolColor = raw.schoolColor;
@@ -325,6 +383,31 @@ function merge(raw) {
     });
   }
   return s;
+}
+function lsGetK(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function lsSetK(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+var STARS = {};
+var STAR_PATH = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
+var KID_COLORS = ['#D6337F', '#7C4DDB', '#0E8F63', '#2F6FE0', '#B4540A', '#0E7490'];
+function starSvg(on) {
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_PATH + '" fill="' + (on ? '#F5B301' : 'none') + '" stroke="' + (on ? '#B7791F' : '#C9D2EE') + '" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+}
+function dkey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function hasStar(date, kid) { return !!(STARS[date] && STARS[date][kid]); }
+function loadStars() {
+  return fetch('api/stars', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (d && typeof d === 'object') { STARS = d; lsSetK('timekeeper-stars', d); }
+  }).catch(function () { STARS = lsGetK('timekeeper-stars') || STARS; }).then(function () { refreshStars(); });
+}
+function setStar(date, kid, on) {
+  STARS[date] = STARS[date] || {};
+  if (on) STARS[date][kid] = true; else delete STARS[date][kid];
+  if (!Object.keys(STARS[date]).length) delete STARS[date];
+  lsSetK('timekeeper-stars', STARS);
+  refreshStars();
+  return fetch('api/stars', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: date, kid: kid, star: !!on }) })
+    .then(function (r) { if (!r.ok) throw new Error('star failed'); })
+    .catch(function () { toast(tx().saveErr); });
 }
 function lsGet() { try { return JSON.parse(localStorage.getItem('timekeeper') || 'null'); } catch (e) { return null; } }
 function lsSet(v) { try { localStorage.setItem('timekeeper', JSON.stringify(v)); } catch (e) {} }
@@ -439,6 +522,9 @@ function applySettings() {
   $('chimeTxt').textContent = S.chime ? t.chimeOn : t.chimeOff;
   $('startTxt').textContent = t.tapStart; $('startSub').textContent = t.tapSub;
   $('gear').setAttribute('aria-label', t.title); $('partyGear').setAttribute('aria-label', t.title);
+  $('starsBtn').hidden = $('partyStarsBtn').hidden = !S.kids.length;
+  $('starsBtn').setAttribute('aria-label', t.stars); $('partyStarsBtn').setAttribute('aria-label', t.stars);
+  refreshStars();
   buildDial();
   stepsSig = '';
   tick();
@@ -533,6 +619,8 @@ function tick() {
     $('partyTitle').textContent = t.school; $('partyText').textContent = t.allDone;
     var dl = tasks.map(function (x, i) { return '<li><span class="ck" style="background:' + colorForTask(i) + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>' + esc(taskShort(x)) + '</li>'; }).join('');
     if ($('doneList').innerHTML !== dl) $('doneList').innerHTML = dl;
+    $('partyStars').hidden = !S.kids.length;
+    if (S.kids.length) renderKidStars($('partyStars'), dkey(new Date()));
   } else {
     var title = '', text = '';
     if (phase === 'noschool') { title = t.noSchool; text = t.noSchoolSub; }
@@ -541,6 +629,11 @@ function tick() {
     else { title = t.bye; text = ''; }
     $('idleTitle').textContent = title; $('idleText').textContent = text;
   }
+
+  // after the morning: stars can still be given from the idle screen until midnight
+  var idleStars = phase === 'after' && S.kids.length > 0;
+  $('idleStars').hidden = !idleStars;
+  if (idleStars) renderKidStars($('idleStars'), dkey(new Date()));
 
   // sounds on changes
   if (started && prevPhase !== undefined) {
@@ -573,18 +666,19 @@ function toast(msg) {
   var el = $('toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2500);
 }
-function holdButton(btn) {
+function holdButton(btn, onHold, hintKey, onTap) {
+  onHold = onHold || openSettings; hintKey = hintKey || 'holdHint';
   var timer = null;
   function begin(e) {
     if (e.cancelable) e.preventDefault();
     if (timer) return;
     btn.classList.add('holding');
-    timer = setTimeout(function () { timer = null; btn.classList.remove('holding'); openSettings(); }, 1000);
+    timer = setTimeout(function () { timer = null; btn.classList.remove('holding'); onHold(); }, 1000);
   }
   function end(showHint) {
     if (!timer) return;
     clearTimeout(timer); timer = null; btn.classList.remove('holding');
-    if (showHint) toast(tx().holdHint);
+    if (showHint && !(onTap && onTap())) toast(tx()[hintKey]);
   }
   // Touch (iPad): handled directly so Safari's own long-press gesture can't cancel the hold.
   btn.addEventListener('touchstart', begin, { passive: false });
@@ -595,9 +689,96 @@ function holdButton(btn) {
   btn.addEventListener('mouseup', function () { end(true); });
   btn.addEventListener('mouseleave', function () { end(false); });
   btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSettings(); } });
+  btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onHold(); } });
 }
 holdButton($('gear')); holdButton($('partyGear'));
+
+// ---------- stars: give them on the "Time for school!" screen, see them in the stats ----------
+function kidAvatar(k, i) {
+  return '<span class="avatar" style="background:' + KID_COLORS[i % KID_COLORS.length] + '">' + esc((k.name || '?').charAt(0).toUpperCase()) + '</span>';
+}
+function renderKidStars(el, date) {
+  var html = S.kids.map(function (k, i) {
+    var on = hasStar(date, k.id);
+    return '<button type="button" class="kidstar' + (on ? ' on' : '') + '" data-kid="' + k.id + '" aria-pressed="' + on + '"><span class="fill"></span>' +
+      kidAvatar(k, i) + '<span>' + esc(k.name) + '</span>' + starSvg(on) + '</button>';
+  }).join('');
+  if (el.dataset.html === html) return;
+  el.dataset.html = html; el.innerHTML = html;
+  el.querySelectorAll('.kidstar').forEach(function (b) {
+    holdButton(b, function () { setStar(date, b.dataset.kid, !hasStar(date, b.dataset.kid)); }, 'holdStar');
+  });
+}
+function refreshStars() {
+  ['partyStars', 'idleStars'].forEach(function (id) { $(id).dataset.html = ''; });
+  if (!$('stats').hidden) renderStats();
+}
+var stMonth = null, stEditing = false;
+function openStats() { var d = new Date(); stMonth = new Date(d.getFullYear(), d.getMonth(), 1); stEditing = false; renderStats(); $('stats').hidden = false; loadStars(); }
+function closeStats() { $('stats').hidden = true; stEditing = false; }
+function isSchoolDay(d) { return S.days.indexOf(d.getDay()) >= 0; }
+function streakFor(kid) {
+  // school days in a row with a star, counting back from today (or from the last school day if today has none yet)
+  var d = new Date(); d.setHours(12, 0, 0, 0);
+  if (!hasStar(dkey(d), kid)) d.setDate(d.getDate() - 1);
+  var n = 0;
+  for (var i = 0; i < 500; i++) {
+    if (isSchoolDay(d)) { if (hasStar(dkey(d), kid)) n++; else break; }
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+function renderStats() {
+  var t = tx(), today = new Date(); today.setHours(12, 0, 0, 0);
+  var todayKey = dkey(today), y = stMonth.getFullYear(), m = stMonth.getMonth(), monthKey = y + '-' + String(m + 1).padStart(2, '0');
+  $('stTitle').textContent = t.stars;
+  $('stEdit').textContent = stEditing ? t.done : t.edit;
+  $('stEdit').classList.toggle('primary', stEditing);
+  $('stClose').textContent = t.close;
+  $('stats').classList.toggle('editing', stEditing);
+  $('stHint').textContent = stEditing ? t.editHint : '';
+  $('stMonth').textContent = new Intl.DateTimeFormat(S.lang, { month: 'long', year: 'numeric' }).format(stMonth);
+  if (!S.kids.length) { $('stKids').innerHTML = '<p class="k" style="font-size:22px">' + esc(t.noKids) + '</p>'; return; }
+  var weekStart = new Date(today); weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  var wdFmt = new Intl.DateTimeFormat(S.lang, { weekday: 'short' });
+  var head = [1, 2, 3, 4, 5, 6, 0].map(function (d) { return '<span class="wd">' + esc(wdFmt.format(new Date(2024, 0, 7 + d))) + '</span>'; }).join('');
+  var lead = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), keys = Object.keys(STARS);
+  $('stKids').innerHTML = S.kids.map(function (k, i) {
+    var week = 0, weekDays = 0, month = 0, total = 0, cells = '';
+    for (var j = 0; j < 7; j++) {
+      var wd = new Date(weekStart); wd.setDate(weekStart.getDate() + j);
+      if (isSchoolDay(wd)) { weekDays++; if (hasStar(dkey(wd), k.id)) week++; }
+    }
+    keys.forEach(function (key) { if (STARS[key] && STARS[key][k.id]) { total++; if (key.slice(0, 7) === monthKey) month++; } });
+    for (var b = 0; b < lead; b++) cells += '<span></span>';
+    for (var n = 1; n <= days; n++) {
+      var d = new Date(y, m, n, 12), key = dkey(d), on = hasStar(key, k.id), school = isSchoolDay(d), future = key > todayKey;
+      var cls = 'day' + (school ? '' : ' off') + (future ? ' future' : '') + (key === todayKey ? ' today' : '');
+      var inner = '<span class="n">' + n + '</span>' + (on ? starSvg(true) : (school && key < todayKey ? '<span class="miss"></span>' : ''));
+      cells += '<button type="button" class="' + cls + '" data-date="' + key + '" data-kid="' + k.id + '" aria-pressed="' + on + '" aria-label="' + key + '"' + (stEditing && !future ? '' : ' tabindex="-1"') + '>' + inner + '</button>';
+    }
+    return '<section class="stkid"><div class="stname">' + kidAvatar(k, i) + esc(k.name) + '</div>' +
+      '<div class="ststats">' +
+      '<span class="ststat">' + esc(t.week) + '<b>' + week + ' / ' + weekDays + '</b></span>' +
+      '<span class="ststat">' + esc(t.month) + '<b>' + month + '</b></span>' +
+      '<span class="ststat">' + esc(t.inARow) + '<b>' + streakFor(k.id) + '</b></span>' +
+      '<span class="ststat">' + esc(t.total) + '<b>' + total + '</b></span></div>' +
+      '<div class="cal">' + head + cells + '</div></section>';
+  }).join('');
+}
+$('starsBtn').addEventListener('click', openStats);
+$('partyStarsBtn').addEventListener('click', openStats);
+$('stClose').addEventListener('click', closeStats);
+$('stPrev').addEventListener('click', function () { stMonth = new Date(stMonth.getFullYear(), stMonth.getMonth() - 1, 1); renderStats(); });
+$('stNext').addEventListener('click', function () { stMonth = new Date(stMonth.getFullYear(), stMonth.getMonth() + 1, 1); renderStats(); });
+// Editing past days needs a 1-second hold (so the kids can look but not change); "Done" is a normal tap.
+holdButton($('stEdit'), function () { stEditing = !stEditing; renderStats(); }, 'holdEdit',
+  function () { if (stEditing) { stEditing = false; renderStats(); return true; } return false; });
+$('stKids').addEventListener('click', function (e) {
+  if (!stEditing) return;
+  var b = e.target.closest('.day'); if (!b || b.classList.contains('future')) return;
+  setStar(b.dataset.date, b.dataset.kid, !hasStar(b.dataset.date, b.dataset.kid));
+});
 
 // ---------- settings screen ----------
 var draft = null;
@@ -613,6 +794,7 @@ function renderSettings() {
   $('kDial').textContent = t.dial; $('kDialSub').textContent = t.dialSub; $('kChime').textContent = t.chime; $('kChimeSub').textContent = t.chimeSub; $('kDays').textContent = t.days;
   $('kClocks').textContent = t.clocks; $('kBig').textContent = t.bigClock; $('kTaskColor').textContent = t.taskColor; $('kSchoolColor').textContent = t.schoolColor; $('kWarnColor').textContent = t.warnColor;
   renderLayout(); ['swTask', 'swSchool', 'swWarn'].forEach(renderSwatches);
+  $('kKids').textContent = t.kids; $('addKid').textContent = t.addKid; renderKids();
   $('sLang').setAttribute('aria-label', t.language);
   $('sLang').innerHTML = LANGS.map(function (k) { return '<option value="' + k + '"' + (k === draft.lang ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('');
   $('sWarn').innerHTML = [1, 2, 3, 5].map(function (n) { return '<option value="' + n + '"' + (n === draft.warnMinutes ? ' selected' : '') + '>' + esc(t.mins(n)) + '</option>'; }).join('');
@@ -670,6 +852,28 @@ $('sLang').addEventListener('change', function (e) { draft.lang = e.target.value
 $('sWarn').addEventListener('change', function (e) { draft.warnMinutes = Number(e.target.value); });
 $('sDial').addEventListener('change', function (e) { draft.dialMinutes = Number(e.target.value); });
 $('sChime').addEventListener('change', function (e) { draft.chime = e.target.checked; });
+function renderKids() {
+  var t = dtx();
+  $('kidRows').innerHTML = draft.kids.map(function (k, i) {
+    return '<div class="kidrow" data-i="' + i + '">' + kidAvatar(k, i) +
+      '<input class="field" data-k="name" type="text" maxlength="30" aria-label="' + esc(t.kidName) + '" placeholder="' + esc(t.kidName) + '" value="' + esc(k.name) + '">' +
+      '<button class="xbtn" type="button" data-k="remove" aria-label="Remove"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  }).join('');
+}
+$('kidRows').addEventListener('input', function (e) {
+  var r = e.target.closest('.kidrow'); if (!r || e.target.dataset.k !== 'name') return;
+  draft.kids[Number(r.dataset.i)].name = e.target.value;
+  r.querySelector('.avatar').textContent = (e.target.value || '?').charAt(0).toUpperCase();
+});
+$('kidRows').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-k="remove"]'); if (!b) return;
+  draft.kids.splice(Number(b.closest('.kidrow').dataset.i), 1); renderKids();
+});
+$('addKid').addEventListener('click', function () {
+  draft.kids.push({ id: 'k' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 36).toString(36), name: '' });
+  renderKids();
+  var inputs = $('kidRows').querySelectorAll('input'); if (inputs.length) inputs[inputs.length - 1].focus();
+});
 function renderLayout() {
   var t = dtx();
   $('sLayout').innerHTML = [['task', t.optTask], ['school', t.optSchool]].map(function (o) {
@@ -716,6 +920,7 @@ $('sSave').addEventListener('click', function () {
     }
   });
   draft.tasks.sort(function (a, b) { return toMin(a.start) - toMin(b.start); });
+  draft.kids = draft.kids.map(function (k) { return { id: k.id, name: String(k.name || '').trim().slice(0, 30) }; }).filter(function (k) { return k.name; });
   var next = clone(draft);
   $('sSave').disabled = true;
   saveSettings(next).then(function () {
@@ -728,8 +933,9 @@ $('sSave').addEventListener('click', function () {
 // ---------- go ----------
 applySettings();
 loadSettings();
+loadStars();
 setInterval(tick, 250);
-setInterval(function () { if ($('settings').hidden) loadSettings(); }, 5 * 60 * 1000);
+setInterval(function () { if ($('settings').hidden) loadSettings(); if ($('stats').hidden) loadStars(); }, 5 * 60 * 1000);
 })();
 </script>
 </body>

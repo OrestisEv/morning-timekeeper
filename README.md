@@ -16,6 +16,10 @@ A big coloured ring shows how much time is left for the current task (stand up, 
 |---|---|
 | ![Settings](docs/screenshots/settings.png) | ![Greek](docs/screenshots/greek.png) |
 
+| Stars at the end of the morning | Star stats |
+|---|---|
+| ![Stars](docs/screenshots/stars-party.png) | ![Star stats](docs/screenshots/stars-stats.png) |
+
 | Time to school in the middle | Clock settings |
 |---|---|
 | ![School clock in the middle](docs/screenshots/school-center.png) | ![Clock settings](docs/screenshots/settings-clocks.png) |
@@ -36,6 +40,8 @@ A big coloured ring shows how much time is left for the current task (stand up, 
 - **School days only.** On other days it shows "No school today!".
 - **7 languages:** English, Français, Deutsch, Italiano, Polski, Ελληνικά, Español.
 - **Editable on the screen:** task names, pictures, start and end times, add or remove tasks, warning length, clock size, chime, school days and language.
+- **Stars for each child.** On the "Time for school!" screen, hold a child's name for 1 second to give (or take back) today's star.
+- **Star stats.** A month calendar for each child shows every day's star, plus this week, this month, days in a row and all stars. You can give or fix stars for past days.
 - **Kid-proof settings.** You have to press and hold the settings button for 1 second to open them.
 - **Settings are saved on the NAS**, so they survive restarts and can be changed from any device on the home network.
 - **Works landscape and portrait**, and can be added to the iPad home screen as a full-screen app.
@@ -154,6 +160,17 @@ Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap
 | Later | "See you tomorrow!" |
 | Not a school day | "No school today!" |
 
+## Stars
+
+1. **Add your children once:** open settings (hold the top-left button), go to **Children → + Add child**, type each name and tap **Save**. A ⭐ button then appears next to the settings button.
+2. **Give stars at the end of the morning:** the "Time for school!" screen shows a card for each child. **Hold a card for 1 second** to give that child today's star, and hold again to take it back. A quick tap only shows a reminder, so the kids can't give themselves stars. Stars can still be given from the "See you tomorrow!" screen later that day.
+3. **See the stats:** tap the ⭐ button, top-left. Each child gets:
+   - a month calendar: ⭐ = got the star, a small dash = school day without a star, grey = not a school day. Use ‹ › to change month.
+   - **This week** (stars out of school days), **This month**, **In a row** (school days in a row with a star) and **All stars**.
+4. **Fix or give stars for past days:** in the stats, **hold "Edit stars" for 1 second**, tap any day to give or remove a star, then tap **Done**.
+
+The children's names and their stars are saved only on your NAS (`settings.json` and `stars.json` in the data folder), not in this repo.
+
 ## Changing the settings
 
 **Press and hold** the settings button (top-left) for **1 second**. A quick tap just shows a reminder to hold it.
@@ -166,6 +183,7 @@ Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap
 | Turn orange before the end | 1, 2, 3 or 5 minutes. |
 | Clock size | Minutes in one full circle: 15, 20, 30 or 60. |
 | Chime | Sound when a new task starts. |
+| Children | Names of the children who get stars. Removing a child hides them but keeps their old stars. |
 | Big clock in the middle | **Current task** (default; "School in" sits top-right), or **Time to school** (60-minute dial in the middle; the current task's clock sits top-right). |
 | Task clock colour | **Each task its own colour** (default), one of 9 colours, or any colour from the picker. |
 | School clock colour | One colour (default dark blue), or **Each task its own colour**, which shows the rest of the morning as coloured slices. |
@@ -178,7 +196,9 @@ Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap
 
 ## Settings file and API
 
-`/volume1/docker/timekeeper/data/settings.json`:
+Two files live in `/volume1/docker/timekeeper/data`: `settings.json` and `stars.json`.
+
+`settings.json`:
 
 ```json
 {
@@ -191,6 +211,7 @@ Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap
   "taskColor": "auto",
   "schoolColor": "#1F2544",
   "warnColor": "#E8590C",
+  "kids": [ { "id": "k1a2b3c4", "name": "Lily" } ],
   "tasks": [
     { "key": 0, "name": null, "icon": "sun",   "start": "06:50", "end": "07:10" },
     { "key": 1, "name": null, "icon": "teeth", "start": "07:10", "end": "07:25" },
@@ -211,6 +232,8 @@ Open **Timekeeper** and tap **Tap to start**. iPads only allow sound after a tap
 | `GET` | `/` | The app |
 | `GET` | `/api/settings` | Current settings (`{}` if none saved yet) |
 | `PUT` | `/api/settings` | Save settings (JSON, max 64 KB) |
+| `GET` | `/api/stars` | All stars: `{"2026-12-08": {"k1a2b3c4": true}}` |
+| `POST` | `/api/stars` | Give or remove one star: `{"date": "2026-12-08", "kid": "k1a2b3c4", "star": true}` |
 | `GET` | `/health` | `{"ok": true}` |
 
 ## Troubleshooting
